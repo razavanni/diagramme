@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { download, PlanStore, Show } from '../store';
 import { VERSION } from '../version';
 
@@ -157,28 +157,53 @@ export class Editor {
     }
   }
 
-  // JSON herunterladen und zusätzlich in die Zwischenablage legen
-  async exportJson() {
+  // Auswahl-Dialog: Zwischenablage oder Datei
+  private readonly jsonDlg = viewChild.required<ElementRef<HTMLDialogElement>>('jsonDlg');
+  readonly jsonMode = signal<'export' | 'import'>('export');
+
+  openJson(mode: 'export' | 'import') {
+    this.jsonMode.set(mode);
+    this.jsonDlg().nativeElement.showModal();
+  }
+
+  async exportJson(target: 'copy' | 'file') {
+    this.jsonDlg().nativeElement.close();
     const json = JSON.stringify(this.store.data(), null, 2);
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    download(url, 'project.json');
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    await this.copy(
-      json,
-      'project.json heruntergeladen und in die Zwischenablage kopiert',
-      'project.json heruntergeladen',
-    );
+    if (target === 'file') {
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      download(url, 'project.json');
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.flash('project.json heruntergeladen');
+    } else if (!(await this.copy(json, 'JSON in die Zwischenablage kopiert')))
+      prompt('Kopieren war nicht erlaubt – hier markieren und kopieren:', json);
+  }
+
+  async importClipboard() {
+    this.jsonDlg().nativeElement.close();
+    let text: string | null;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      // Lesen verweigert (Firefox/ohne Erlaubnis): selbst einfügen lassen
+      text = prompt('Zugriff auf die Zwischenablage nicht erlaubt – JSON hier einfügen (Strg+V):');
+    }
+    if (text?.trim())
+      this.load(text, 'Die aktuelle Eingabe wird durch das eingefügte JSON ersetzt. Fortfahren?');
   }
 
   async importJson(input: HTMLInputElement) {
     const file = input.files?.[0];
     input.value = ''; // gleiche Datei nochmal wählbar
-    if (!file) return;
-    try {
-      this.store.applyData(
-        JSON.parse(await file.text()),
+    if (file)
+      this.load(
+        await file.text(),
         'Die aktuelle Eingabe wird durch die importierte Datei ersetzt. Fortfahren?',
       );
+  }
+
+  private load(json: string, question: string) {
+    try {
+      if (this.store.applyData(JSON.parse(json), question)) this.flash('Plan importiert');
     } catch (err) {
       alert('Import fehlgeschlagen: ' + (err as Error).message);
     }

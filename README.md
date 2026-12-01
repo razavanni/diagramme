@@ -50,7 +50,7 @@
 ### Teilen & Export
 - **Link teilen:** ein Klick kopiert einen Link mit dem ganzen Plan – wer ihn öffnet, sieht genau diesen Plan
 - Als Bild speichern (PNG)
-- JSON exportieren (Download **und** Zwischenablage) und wieder importieren
+- JSON exportieren und importieren – jeweils wählbar: **Zwischenablage** oder **Datei**
 
 </td>
 <td valign="top">
@@ -120,7 +120,7 @@ Der **kritische Pfad** sind alle Pakete, bei denen jede Verzögerung das Projekt
 
 ## JSON-Format
 
-**JSON exportieren** lädt `project.json` herunter und legt denselben Inhalt zusätzlich in die Zwischenablage, z. B. zum direkten Einfügen in eine Nachricht.
+**JSON exportieren** fragt, ob der Plan in die **Zwischenablage** kopiert (z. B. zum Einfügen in eine Nachricht) oder als `project.json` **heruntergeladen** werden soll. **JSON importieren** bietet entsprechend „Aus Zwischenablage einfügen“ oder „Importieren via Datei“.
 
 <details>
 <summary>Beispiel anzeigen</summary>

@@ -115,12 +115,26 @@
     <button class="cursor-pointer rounded-lg bg-accent px-3 py-2 font-medium text-on-accent shadow-sm transition hover:opacity-90" title="Link mit dem ganzen Plan kopieren – wer ihn öffnet, sieht genau diesen Plan" (click)="share()">Link teilen</button>
   </div>
   <div class="grid grid-cols-2 gap-2">
-    <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2 transition hover:bg-canvas" title="Lädt project.json herunter und kopiert den Inhalt in die Zwischenablage" (click)="exportJson()">JSON exportieren</button>
-    <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2 transition hover:bg-canvas" (click)="jsonFile.click()">JSON importieren</button>
+    <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2 transition hover:bg-canvas" (click)="openJson('export')">JSON exportieren</button>
+    <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2 transition hover:bg-canvas" (click)="openJson('import')">JSON importieren</button>
   </div>
   <p class="min-h-4 text-center text-xs text-accent" aria-live="polite">{{ note() }}</p>
 </div>
 <input #jsonFile type="file" accept=".json,application/json" hidden (change)="importJson(jsonFile)">
+<!-- Auswahl beim Export/Import: Zwischenablage oder Datei -->
+<dialog #jsonDlg class="m-auto w-[min(360px,92vw)] rounded-xl border border-border bg-panel p-0 text-fg shadow-xl backdrop:bg-black/40">
+  <div class="flex flex-col gap-2 p-5 text-sm">
+    <h2 class="mb-1 text-base font-semibold">{{ jsonMode() === 'export' ? 'JSON exportieren' : 'JSON importieren' }}</h2>
+    @if (jsonMode() === 'export') {
+      <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2.5 text-left hover:bg-canvas" (click)="exportJson('copy')">In die Zwischenablage kopieren</button>
+      <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2.5 text-left hover:bg-canvas" (click)="exportJson('file')">Als Datei herunterladen (project.json)</button>
+    } @else {
+      <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2.5 text-left hover:bg-canvas" (click)="importClipboard()">Aus Zwischenablage einfügen</button>
+      <button class="cursor-pointer rounded-lg border border-border bg-bg px-3 py-2.5 text-left hover:bg-canvas" (click)="jsonDlg.close(); jsonFile.click()">Importieren via Datei</button>
+    }
+    <button class="mt-1 cursor-pointer self-end rounded-lg px-3 py-2 text-muted hover:bg-canvas" (click)="jsonDlg.close()">Abbrechen</button>
+  </div>
+</dialog>
 <p class="-mt-2 text-center text-[11px] text-muted">
   Version {{ version }} ·
   <a class="underline-offset-2 hover:text-fg hover:underline" href="https://github.com/razavanni/diagramme/issues/new" target="_blank" rel="noopener">Feedback</a>
