@@ -30,6 +30,7 @@ export class Editor {
     ['person', 'Verantwortliche'],
     ['crit', 'Kritischer Pfad'],
     ['dep', 'Abhängigkeiten'],
+    ['load', 'Auslastung'],
   ];
 
   // ---------- Projekte ----------

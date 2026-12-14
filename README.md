@@ -41,6 +41,7 @@
 - **Nur Werktage** – Wochenenden ausblenden
 - **Kopf & Vorgänge fixieren** (Schalter) – beim Scrollen bleiben Datumszeile und linke Spalten stehen
 - **Balken ziehen** zum Verschieben, an einem Rand zum Verlängern oder Verkürzen (links oder rechts) – der Text passt sich an
+- **Auslastung je Person** unter dem Diagramm – Überbuchung in Rot
 - Pakete ohne Dauer: in der Zeile auf das **+** klicken, schon steht dort ein 1-Tages-Balken
 - **Verantwortliche** neben den Balken per Klick direkt ändern (wie im Strukturplan)
 

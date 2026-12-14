@@ -1,4 +1,4 @@
-import { calendar, addBar, editLine, editPlan, flatten, parse, SAMPLE, progress, schedule, TEMPLATES, toData, toText } from './plan';
+import { calendar, NOBODY, workload, addBar, editLine, editPlan, flatten, parse, SAMPLE, progress, schedule, TEMPLATES, toData, toText } from './plan';
 
 const days = (start: string, n: number, workdays: boolean) =>
   calendar(new Date(start + 'T00:00'), n, workdays).map((d) => d.getDate());
@@ -210,5 +210,17 @@ describe('Fortschritt', () => {
     expect(toData(root.children[0]).progress).toBe(50);
     expect(toText([{ name: 'A', duration: 3, progress: 50 }])).toBe('A | 3d | 50%');
     expect(() => toText([{ name: 'A', progress: 150 }])).toThrow(/progress/);
+  });
+});
+
+describe('workload', () => {
+  it('zählt gleichzeitige Pakete je Person, Verantwortliche werden vom Oberpunkt geerbt', () => {
+    const rows = flatten(parse('P | Ana\n\t> A | 2d\n\t> B | 3d\n\t> C | 1d | Ben | nach 1.2\n> D | 1d'));
+    schedule(rows);
+    expect(workload(rows, 4)).toEqual([
+      { person: 'Ana', load: [2, 2, 1, 0] },
+      { person: 'Ben', load: [0, 0, 0, 1] },
+      { person: NOBODY, load: [1, 0, 0, 0] },
+    ]);
   });
 });

@@ -103,6 +103,42 @@
           }
         </svg>
       </div>
+
+      @if (g.load!.length) {
+        <!-- Auslastung je Person: gleiche Spalten wie oben, links fixierbar wie die Vorgänge -->
+        <h3 class="mt-6 mb-2 text-xs font-medium tracking-wide text-muted uppercase">Auslastung je Person</h3>
+        <div class="grid text-[13px]" [style.grid-template-columns]="g.X0 + 'px ' + (g.W! - g.X0!) + 'px'">
+          <svg [class]="pin ? 'sticky left-0 z-20 bg-bg' : ''" [attr.width]="g.X0" [attr.height]="g.load!.length * g.LH!" [attr.viewBox]="'0 0 ' + g.X0 + ' ' + g.load!.length * g.LH!">
+            @for (p of g.load; track p.person; let odd = $odd) {
+              @if (odd) { <rect class="fill-zebra" x="0" [attr.y]="p.y" [attr.width]="g.X0" [attr.height]="g.LH" /> }
+              <text class="fill-fg" x="8" [attr.y]="p.y + g.LH! / 2" dominant-baseline="central">{{ p.person }}</text>
+            }
+            <line class="stroke-box" [attr.x1]="g.X0" y1="0" [attr.x2]="g.X0" [attr.y2]="g.load!.length * g.LH!" />
+          </svg>
+          <svg [attr.width]="g.W! - g.X0!" [attr.height]="g.load!.length * g.LH!" [attr.viewBox]="g.X0 + ' 0 ' + (g.W! - g.X0!) + ' ' + g.load!.length * g.LH!">
+            @for (p of g.load; track p.person; let odd = $odd) {
+              @if (odd) { <rect class="fill-zebra" [attr.x]="g.X0" [attr.y]="p.y" [attr.width]="g.xEnd! - g.X0!" [attr.height]="g.LH" /> }
+            }
+            @for (d of g.days; track $index) {
+              @if (d.we) { <rect class="fill-we" [attr.x]="d.x" y="0" [attr.width]="g.DW" [attr.height]="g.load!.length * g.LH!" /> }
+              <line [class]="d.month || d.week ? 'stroke-box' : 'stroke-grid'" [attr.x1]="d.x" y1="0" [attr.x2]="d.x" [attr.y2]="g.load!.length * g.LH!" />
+            }
+            <line class="stroke-box" [attr.x1]="g.xEnd" y1="0" [attr.x2]="g.xEnd" [attr.y2]="g.load!.length * g.LH!" />
+            @for (p of g.load; track p.person) {
+              @for (c of p.cells; track c.x) {
+                <rect [class]="c.n > 1 ? 'fill-crit' : 'fill-bar/45'" [attr.x]="c.x + 2" [attr.y]="p.y + 5" [attr.width]="g.DW! - 4" [attr.height]="g.LH! - 10" rx="3"><title>{{ c.tip }}</title></rect>
+                @if (c.n > 1) {
+                  <text class="pointer-events-none fill-on-accent text-[11px] font-semibold" [attr.x]="c.x + g.DW! / 2" [attr.y]="p.y + g.LH! / 2" text-anchor="middle" dominant-baseline="central">{{ c.n }}</text>
+                }
+              }
+            }
+            @if (g.todayX != null) {
+              <line class="stroke-accent" [attr.x1]="g.todayX" y1="0" [attr.x2]="g.todayX" [attr.y2]="g.load!.length * g.LH!" stroke-width="2" stroke-dasharray="4 3" />
+            }
+          </svg>
+        </div>
+        <p class="mt-2 text-xs text-muted">Zahl = Pakete am selben Tag (rot = mehr als eins). Ohne eigenen Verantwortlichen zählt der des Oberpunkts.</p>
+      }
     }
   </div>
 </div>

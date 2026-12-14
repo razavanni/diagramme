@@ -1,6 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { addBar, calendar, editLine, flatten, parse, PlanNode, progress, schedule } from '../plan';
+import {
+  addBar,
+  calendar,
+  editLine,
+  flatten,
+  parse,
+  PlanNode,
+  progress,
+  schedule,
+  workload,
+} from '../plan';
 import { editKey, PlanStore, today } from '../store';
 
 const fmt = (d: Date) =>
@@ -77,6 +87,7 @@ export class Gantt {
     const IND = 14,
       DW = 26,
       RH = 30,
+      LH = 26, // Zeilenhöhe der Auslastung
       HH = 54;
     const codeW = Math.max(...rows.map((r) => width(r.code))) + 20;
     const nameW = Math.max(...rows.map((r) => width(r.name) + r.depth! * IND)) + 24;
@@ -144,6 +155,15 @@ export class Gantt {
         today: d.getTime() === now,
       })),
       arrows: show.dep ? depArrows(items, RH) : [],
+      // Auslastung: eine Zeile je Person, Zellen nur an Tagen mit Arbeit (ab 2 Paketen rot = überbucht)
+      LH,
+      load: (show.load ? workload(all, days) : []).map((p, k) => ({
+        person: p.person,
+        y: k * LH,
+        cells: p.load.flatMap((n, i) =>
+          n ? [{ x: X0 + i * DW, n, tip: `${p.person}: ${n} ${n > 1 ? 'Pakete gleichzeitig' : 'Paket'}` }] : [],
+        ),
+      })),
       rows: items,
     };
   });

@@ -10,6 +10,7 @@ export type Show = {
   person: boolean;
   crit: boolean;
   dep: boolean; // Abhängigkeitspfeile im Gantt
+  load: boolean; // Auslastung je Person unter dem Gantt
 };
 
 const load = (k: string) => {
@@ -103,6 +104,7 @@ export class PlanStore {
     person: true,
     crit: true,
     dep: true,
+    load: true,
     ...loadShow(),
   });
   // Dauern in Werktagen, Wochenenden verschwinden aus der Zeitachse

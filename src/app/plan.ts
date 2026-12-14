@@ -152,6 +152,23 @@ export function progress(n: PlanNode): number | undefined {
   return Math.round(ls.reduce((s, l) => s + l.dur! * (l.done ?? 0), 0) / total);
 }
 
+// Auslastung: je Verantwortlichem die Zahl gleichzeitig laufender Arbeitspakete pro Spalte (0..days-1).
+// Ohne eigenen Verantwortlichen zählt der des nächsten Oberpunkts. Erst schedule() aufrufen.
+export const NOBODY = 'Ohne Verantwortlichen';
+export function workload(rows: PlanNode[], days: number): { person: string; load: number[] }[] {
+  const out = new Map<string, number[]>();
+  for (const r of rows) {
+    if (r.children.length || !r.sched || r.sched.e <= r.sched.s) continue;
+    let who: string | undefined;
+    for (let a: PlanNode | null = r; a && !who; a = a.parent) who = a.person;
+    who ??= NOBODY;
+    if (!out.has(who)) out.set(who, new Array(days).fill(0));
+    const load = out.get(who)!;
+    for (let d = r.sched.s; d < Math.min(r.sched.e, days); d++) load[d]++;
+  }
+  return [...out].map(([person, load]) => ({ person, load }));
+}
+
 // Datum jeder Spalte 0..n-1. Mit workdays nur Mo–Fr (Start am Wochenende -> nächster Montag).
 // shortcut: Feiertage zählen als Werktage; bei Bedarf hier eine Feiertagsliste überspringen.
 export function calendar(start: Date, n: number, workdays: boolean): Date[] {

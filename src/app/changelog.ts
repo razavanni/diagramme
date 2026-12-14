@@ -18,6 +18,7 @@ export const CHANGELOG: Release[] = [
       'Rückfragen (Umbenennen, Löschen, Speichern, Import) als eigene Dialoge im Stil der App statt grauer Browser-Fenster',
       'Neues Projekt mit Vorlage: Leer, Beispiel oder Schulprojekt (Planung, Durchführung, Präsentation)',
       'Fortschritt je Paket mit „| 50%“ – im Gantt als gefüllter Balken, im Strukturplan als Zahl, auch im Bearbeiten-Dialog',
+      'Auslastung je Person unter dem Gantt: wer an welchem Tag wie viele Pakete hat, Überbuchung in Rot',
     ],
   },
   {
