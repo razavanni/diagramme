@@ -8,6 +8,7 @@ export interface PlanNode {
   person?: string;
   dur?: number;
   min?: number; // "ab Tag 5" -> 4 (fester Start, 0-basiert)
+  done?: number; // "50%" -> Fortschritt in Prozent (0–100)
   after: string[]; // "1.1" oder "1.1 EE"
   children: PlanNode[];
   parent: PlanNode | null;
@@ -51,7 +52,8 @@ export function parse(text: string): PlanNode[] {
             node.after[node.after.length - 1] += ' ' + tok.toUpperCase();
           else node.after.push(tok);
         }
-      } else if (f) node.person = f;
+      } else if ((m = f.match(/^(\d{1,3})\s*%$/))) node.done = Math.min(100, +m[1]);
+      else if (f) node.person = f;
     }
     while (stack.at(-1)!.depth >= depth) stack.pop();
     node.parent = stack.at(-1)!.depth < 0 ? null : stack.at(-1)!.node;
@@ -139,6 +141,17 @@ function markCritical(rows: PlanNode[]): void {
   done.filter((r) => !r.children.length && r.sched!.e === end).forEach(mark);
 }
 
+// Fortschritt in Prozent: Arbeitspaket aus "50%", Oberpunkt nach Dauer gewichtet aus seinen Paketen
+// (Pakete ohne Angabe zählen als 0 %). undefined = nirgends etwas angegeben.
+export function progress(n: PlanNode): number | undefined {
+  if (!n.children.length) return n.done;
+  const leaves = (x: PlanNode): PlanNode[] => (x.children.length ? x.children.flatMap(leaves) : [x]);
+  const ls = leaves(n).filter((l) => l.dur);
+  if (!ls.some((l) => l.done != null)) return undefined;
+  const total = ls.reduce((s, l) => s + l.dur!, 0);
+  return Math.round(ls.reduce((s, l) => s + l.dur! * (l.done ?? 0), 0) / total);
+}
+
 // Datum jeder Spalte 0..n-1. Mit workdays nur Mo–Fr (Start am Wochenende -> nächster Montag).
 // shortcut: Feiertage zählen als Werktage; bei Bedarf hier eine Feiertagsliste überspringen.
 export function calendar(start: Date, n: number, workdays: boolean): Date[] {
@@ -189,6 +202,7 @@ export interface PlanData {
   package?: boolean;
   duration?: number;
   startDay?: number;
+  progress?: number; // 0–100
   after?: string[];
   children?: PlanData[];
 }
@@ -200,6 +214,7 @@ export const toData = (n: PlanNode): PlanData => ({
   ...(n.pkg && { package: true }),
   ...(n.dur != null && { duration: n.dur }),
   ...(n.min != null && { startDay: n.min + 1 }),
+  ...(n.done != null && { progress: n.done }),
   ...(n.after.length && { after: n.after }),
   ...(n.children.length && { children: n.children.map(toData) }),
 });
@@ -224,6 +239,8 @@ export function toText(items: unknown, depth = 0): string {
         throw new Error(`"${it.name}": duration muss eine ganze Zahl ≥ 0 sein`);
       if (it.startDay != null && !(Number.isInteger(it.startDay) && it.startDay >= 1))
         throw new Error(`"${it.name}": startDay muss eine ganze Zahl ≥ 1 sein`);
+      if (it.progress != null && !(Number.isInteger(it.progress) && it.progress >= 0 && it.progress <= 100))
+        throw new Error(`"${it.name}": progress muss eine ganze Zahl von 0 bis 100 sein`);
       const clean = (s: unknown) =>
         String(s)
           .replace(/\s*[|\n\t]\s*/g, ' ')
@@ -232,6 +249,7 @@ export function toText(items: unknown, depth = 0): string {
       if (it.person) fields.push(clean(it.person));
       if (it.duration != null) fields.push(it.duration + 'd');
       if (it.startDay != null) fields.push(`ab Tag ${it.startDay}`);
+      if (it.progress != null) fields.push(`${it.progress}%`);
       if (Array.isArray(it.after) && it.after.length)
         fields.push('nach ' + it.after.map(clean).join(', '));
       const line = '\t'.repeat(depth) + (it.package ? '> ' : '') + fields.join(' | ');
@@ -241,7 +259,7 @@ export function toText(items: unknown, depth = 0): string {
 }
 
 // ---------- Änderungen direkt im Plan ----------
-export type NodeFields = Pick<PlanNode, 'name' | 'person' | 'dur' | 'pkg' | 'after' | 'min'>;
+export type NodeFields = Pick<PlanNode, 'name' | 'person' | 'dur' | 'pkg' | 'after' | 'min' | 'done'>;
 export type PlanOp =
   | { kind: 'update'; code: string; fields: Partial<NodeFields> }
   | { kind: 'add'; parent: string | null; fields: NodeFields }

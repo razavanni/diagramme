@@ -61,7 +61,14 @@
               }
               @case ('bar') {
                 <rect class="cursor-grab touch-none" [class]="(row.crit ? 'fill-crit' : 'fill-bar') + (row.early ? ' stroke-warn stroke-2' : '')" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.x2 - row.x1 - 4" height="16" rx="4"
-                  (pointerdown)="dragBar($event, row.r, 'move', g.DW!)"><title>{{ row.tip }}</title></rect>
+                  [attr.fill-opacity]="row.pr != null ? 0.4 : null" (pointerdown)="dragBar($event, row.r, 'move', g.DW!)"><title>{{ row.tip }}</title></rect>
+                @if (row.pr != null) {
+                  <!-- Fortschritt: erledigter Teil kräftig, Rest blass; Zahl im Balken, wenn Platz ist -->
+                  <rect class="pointer-events-none" [class]="row.crit ? 'fill-crit' : 'fill-bar'" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.prW" height="16" rx="4" />
+                  @if (row.x2 - row.x1 >= 40) {
+                    <text class="pointer-events-none fill-fg text-[10px] font-semibold" [attr.x]="(row.x1 + row.x2) / 2" [attr.y]="row.m" text-anchor="middle" dominant-baseline="central">{{ row.pr }} %</text>
+                  }
+                }
                 <!-- unsichtbare Griffe an beiden Rändern: Dauer ändern (links verschiebt dabei den Start) -->
                 <rect class="cursor-ew-resize touch-none fill-transparent" [attr.x]="row.x1 - 5" [attr.y]="row.m - 10" width="12" height="20"
                   (pointerdown)="dragBar($event, row.r, 'left', g.DW!)"><title>Ziehen = Start und Dauer ändern</title></rect>

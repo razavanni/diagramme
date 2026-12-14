@@ -17,6 +17,7 @@ export const CHANGELOG: Release[] = [
       'Gantt: Pfeile zeigen die Abhängigkeiten (nach, EE, AA, AE) – unter „Anzeigen“ abschaltbar',
       'Rückfragen (Umbenennen, Löschen, Speichern, Import) als eigene Dialoge im Stil der App statt grauer Browser-Fenster',
       'Neues Projekt mit Vorlage: Leer, Beispiel oder Schulprojekt (Planung, Durchführung, Präsentation)',
+      'Fortschritt je Paket mit „| 50%“ – im Gantt als gefüllter Balken, im Strukturplan als Zahl, auch im Bearbeiten-Dialog',
     ],
   },
   {

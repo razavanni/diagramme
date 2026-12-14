@@ -26,7 +26,7 @@
         contenteditable="true" spellcheck="false" title="Klicken zum Ändern (leer = entfernen)" [textContent]="it.n.person"
         (focus)="editing.set(it.code)" (blur)="commitInline($any($event.target), it, 'person')" (keydown)="inlineKey($event, it.n.person)"></div>
     }
-    <div class="mt-0.5 text-[11px]" [class]="it.level === 0 ? 'text-on-accent/70' : 'text-muted'">PSP-Code {{ it.code }}</div>
+    <div class="mt-0.5 text-[11px]" [class]="it.level === 0 ? 'text-on-accent/70' : 'text-muted'">PSP-Code {{ it.code }}@if (it.n.done != null) { · {{ it.n.done }} %}</div>
     <!-- no-export: taucht im PNG nicht auf -->
     <div class="no-export absolute -top-3 right-1 flex gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
       <button type="button" title="Unterpunkt anlegen" aria-label="Unterpunkt anlegen" (click)="dialog().openAdd(it.code)"

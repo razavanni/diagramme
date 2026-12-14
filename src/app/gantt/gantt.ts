@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { addBar, calendar, editLine, flatten, parse, PlanNode, schedule } from '../plan';
+import { addBar, calendar, editLine, flatten, parse, PlanNode, progress, schedule } from '../plan';
 import { editKey, PlanStore, today } from '../store';
 
 const fmt = (d: Date) =>
@@ -94,6 +94,7 @@ export class Gantt {
     const items = rows.map((r, k) => {
       const y = HH + k * RH,
         sc = r.sched;
+      const pr = progress(r);
       const x1 = sc ? X0 + sc.s * DW : 0,
         x2 = sc ? X0 + sc.e * DW : 0,
         n = sc ? sc.e - sc.s : 0,
@@ -107,11 +108,13 @@ export class Gantt {
         kind: !sc ? null : !n ? 'ms' : r.children.length ? 'sum' : 'bar',
         crit: show.crit && !!r.crit,
         early: !!r.early,
+        pr,
+        prW: pr == null ? 0 : ((x2 - x1 - 4) * pr) / 100, // erledigter Teil des Balkens
         sumPath: `M${x1} ${m - 5}H${x2}V${m + 6}l-5 -5H${x1 + 5}l-5 5Z`,
         msPoints: `${x1},${m - 8} ${x1 + 8},${m} ${x1},${m + 8} ${x1 - 8},${m}`,
         tip: !sc
           ? ''
-          : `${r.name}: ${n ? `${fmt(cal[sc.s])} – ${fmt(cal[sc.e - 1])} (${n} ${unit})` : fmt(cal[sc.s])}${r.crit ? ' – kritisch' : ''}${r.early ? ' – ⚠ früher, als die Vorgänger erlauben' : ''}`,
+          : `${r.name}: ${n ? `${fmt(cal[sc.s])} – ${fmt(cal[sc.e - 1])} (${n} ${unit})` : fmt(cal[sc.s])}${pr != null ? ` – ${pr} % erledigt` : ''}${r.crit ? ' – kritisch' : ''}${r.early ? ' – ⚠ früher, als die Vorgänger erlauben' : ''}`,
       };
     });
     return {

@@ -8,7 +8,7 @@ Schulprojekt, läuft komplett im Browser (kein Backend), veröffentlicht auf htt
 ## Kommunikation
 
 - Mit dem Nutzer **auf Deutsch** sprechen. Oberfläche, Fehlermeldungen, Code-Kommentare und Commit-Nachrichten sind deutsch.
-- Ausnahme: **JSON-Schlüssel sind englisch** (`projectStart`, `workdaysOnly`, `plan`, `name`, `person`, `package`, `duration`, `startDay`, `after`, `children`).
+- Ausnahme: **JSON-Schlüssel sind englisch** (`projectStart`, `workdaysOnly`, `plan`, `name`, `person`, `package`, `duration`, `startDay`, `progress`, `after`, `children`).
 - **Nicht ungefragt committen oder pushen.** Nach einer Änderung fragen; der Nutzer antwortet meist mit „Commit + Push“.
   Vor jedem Commit die Tests laufen lassen. Ein Push auf `main` veröffentlicht automatisch.
 - Der Nutzer committet manchmal selbst zwischendurch – vor dem Commit `git status`/`git log` ansehen.
@@ -63,6 +63,7 @@ Projektleitung | Toni Teilzeit
 - `>` am Anfang = Arbeitspaket (wird im PSP untereinander gezeichnet)
 - `5d` = Dauer (Tage bzw. Werktage), `0d` = Meilenstein; ohne Dauer und ohne Kinder = noch kein Balken
 - `nach 1.1, 1.2 EE` = Vorgänger per PSP-Code; Beziehung `EA` (Standard), `AA`, `EE`, `AE` – 1. Buchstabe Vorgänger, 2. Nachfolger
+- `50%` = Fortschritt (`done`; Oberpunkte über `progress()` nach Dauer gewichtet)
 - `ab Tag 5` = **fester Start** (gilt auch vor einem Vorgänger, dann `early` = orange umrandet)
 - jeder andere Text = Verantwortlicher
 - PSP-Codes (`1.2.1`) werden aus der Reihenfolge berechnet und **verschieben sich** beim Umsortieren – deshalb schreibt

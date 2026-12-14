@@ -12,6 +12,8 @@
         <label class="flex flex-col gap-1"><span class="font-medium">Vorgänger</span>
           <input name="after" placeholder="z. B. 1.1, 1.2 EE" [value]="d.f.after.join(', ')" class="rounded-md border border-border bg-bg px-2.5 py-1.5 outline-none focus:border-accent"></label>
       </div>
+      <label class="flex flex-col gap-1"><span class="font-medium">Fortschritt in %</span>
+        <input name="done" type="number" min="0" max="100" step="5" placeholder="leer = keine Angabe" [value]="d.f.done ?? ''" class="rounded-md border border-border bg-bg px-2.5 py-1.5 outline-none focus:border-accent"></label>
       <label class="flex items-center gap-2"><input type="checkbox" name="pkg" class="size-4 accent-accent" [checked]="d.f.pkg"> Arbeitspaket (wird untereinander gezeichnet)</label>
       <div class="mt-2 flex items-center gap-2">
         @if (d.code) {

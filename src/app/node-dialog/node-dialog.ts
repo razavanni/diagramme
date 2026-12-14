@@ -27,8 +27,8 @@ export class NodeDialog {
     this.open({ code: null, parent, f: { name: '', pkg: parent != null, after: [] } });
   }
 
-  openEdit(code: string, { name, person, dur, pkg, after, min }: PlanNode) {
-    this.open({ code, parent: null, f: { name, person, dur, pkg, after, min } });
+  openEdit(code: string, { name, person, dur, pkg, after, min, done }: PlanNode) {
+    this.open({ code, parent: null, f: { name, person, dur, pkg, after, min, done } });
   }
 
   private open(d: NonNullable<ReturnType<typeof this.dlg>>) {
@@ -52,6 +52,7 @@ export class NodeDialog {
       pkg: fd.get('pkg') === 'on',
       after: get('after') ? parse('x | nach ' + get('after'))[0].after : [], // gleiche Schreibweise wie im Text
       min: d.f.min,
+      done: get('done') === '' ? undefined : Math.min(100, Math.max(0, Math.round(+get('done')))),
     };
     this.store.edit(
       d.code ? { kind: 'update', code: d.code, fields } : { kind: 'add', parent: d.parent, fields },

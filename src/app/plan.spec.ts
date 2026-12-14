@@ -1,4 +1,4 @@
-import { calendar, addBar, editLine, editPlan, flatten, parse, SAMPLE, schedule, TEMPLATES, toData, toText } from './plan';
+import { calendar, addBar, editLine, editPlan, flatten, parse, SAMPLE, progress, schedule, TEMPLATES, toData, toText } from './plan';
 
 const days = (start: string, n: number, workdays: boolean) =>
   calendar(new Date(start + 'T00:00'), n, workdays).map((d) => d.getDate());
@@ -198,5 +198,17 @@ describe('TEMPLATES', () => {
       expect(() => schedule(rows), t.id).not.toThrow();
     }
     expect(TEMPLATES[1].text('X').split('\n')[0]).toBe('X | Toni Teilzeit');
+  });
+});
+
+describe('Fortschritt', () => {
+  it('liest "50%", rechnet Oberpunkte nach Dauer und bleibt im JSON erhalten', () => {
+    const [root] = parse('P\n\t> A | 3d | 50%\n\t> B | 1d | 100 %\n\t> C | 2d');
+    expect(root.children.map((c) => c.done)).toEqual([50, 100, undefined]);
+    expect(progress(root)).toBe(Math.round((3 * 50 + 100) / 6));
+    expect(progress(parse('P\n\t> A | 2d')[0])).toBeUndefined();
+    expect(toData(root.children[0]).progress).toBe(50);
+    expect(toText([{ name: 'A', duration: 3, progress: 50 }])).toBe('A | 3d | 50%');
+    expect(() => toText([{ name: 'A', progress: 150 }])).toThrow(/progress/);
   });
 });
