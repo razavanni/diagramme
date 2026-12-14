@@ -12,7 +12,10 @@ export const CHANGELOG: Release[] = [
   {
     version: '1.23',
     date: '2026-12-14',
-    changes: ['Gantt: gestrichelte Heute-Linie, das heutige Datum ist hervorgehoben'],
+    changes: [
+      'Gantt: gestrichelte Heute-Linie, das heutige Datum ist hervorgehoben',
+      'Gantt: Pfeile zeigen die Abhängigkeiten (nach, EE, AA, AE) – unter „Anzeigen“ abschaltbar',
+    ],
   },
   {
     version: '1.22',

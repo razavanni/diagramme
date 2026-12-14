@@ -43,6 +43,13 @@
 
         <svg [attr.width]="g.W! - g.X0!" [attr.height]="g.H! - g.HH! + 1" [attr.viewBox]="g.X0 + ' ' + g.HH + ' ' + (g.W! - g.X0!) + ' ' + (g.H! - g.HH! + 1)">
           <ng-container *ngTemplateOutlet="bg; context: { $implicit: g }" />
+          <!-- Abhängigkeiten unter den Balken -->
+          @for (a of g.arrows; track $index) {
+            <g class="pointer-events-none" [class]="a.crit ? 'stroke-crit fill-crit' : 'stroke-line fill-line'">
+              <path [attr.d]="a.d" class="fill-none" stroke-width="1.25" stroke-linejoin="round" />
+              <polygon [attr.points]="a.head" stroke="none" />
+            </g>
+          }
           @for (row of g.rows; track row.r.code) {
             @switch (row.kind) {
               @case ('ms') {

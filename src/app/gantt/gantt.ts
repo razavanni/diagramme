@@ -6,6 +6,40 @@ import { editKey, PlanStore, today } from '../store';
 const fmt = (d: Date) =>
   d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+// Pfeile Vorgänger -> Nachfolger ("nach"), nur zwischen sichtbaren Zeilen mit Balken.
+// 1. Buchstabe der Beziehung = Ende/Anfang des Vorgängers, 2. = wo der Pfeil beim Nachfolger ankommt.
+type Item = { r: PlanNode; m: number; x1: number; x2: number; kind: string | null; crit: boolean };
+export function depArrows(items: Item[], RH: number) {
+  const byCode = new Map(items.map((it) => [it.r.code, it]));
+  // an der sichtbaren Kante andocken: Balken sind 2 px eingerückt, Meilenstein-Rauten 8 px breit
+  const pad = (it: Item) => (it.kind === 'bar' ? 2 : it.kind === 'ms' ? -8 : 0);
+  const L = (it: Item) => it.x1 + pad(it),
+    R = (it: Item) => it.x2 - pad(it);
+  return items.flatMap((t) =>
+    !t.kind
+      ? []
+      : t.r.after.flatMap((tok) => {
+          const [c, rel = 'EA'] = tok.split(' ');
+          const p = byCode.get(c);
+          if (!p?.kind) return [];
+          const xa = rel[0] === 'E' ? R(p) : L(p),
+            ya = p.m,
+            yb = t.m;
+          const toEnd = rel[1] === 'E',
+            xb = toEnd ? R(t) : L(t);
+          const dir = toEnd ? -1 : 1; // Pfeil zeigt nach rechts (Anfang) bzw. links (Ende)
+          const gx = toEnd ? Math.max(xa, xb) + 8 : xa + (rel[0] === 'E' ? 6 : -6);
+          // passt der Knick nicht vor das Ziel, zwischen den Zeilen herumführen
+          const d =
+            toEnd || gx <= xb - 6
+              ? `M${xa} ${ya}H${gx}V${yb}H${xb}`
+              : `M${xa} ${ya}H${gx}V${yb - (Math.sign(yb - ya) || 1) * (RH / 2)}H${xb - 8}V${yb}H${xb}`;
+          const head = `${xb - 5 * dir},${yb - 4} ${xb},${yb} ${xb - 5 * dir},${yb + 4}`;
+          return [{ d, head, crit: p.crit && t.crit }];
+        }),
+  );
+}
+
 // Gantt-Diagramm mit kritischem Pfad; Balken ziehen = verschieben, Ränder = Dauer
 @Component({
   selector: 'app-gantt',
@@ -57,6 +91,29 @@ export class Gantt {
       ti < 0 || ti >= days || (ti === 0 && cal[0].getTime() > now)
         ? null
         : X0 + ti * DW + (cal[ti].getTime() === now ? DW / 2 : 0);
+    const items = rows.map((r, k) => {
+      const y = HH + k * RH,
+        sc = r.sched;
+      const x1 = sc ? X0 + sc.s * DW : 0,
+        x2 = sc ? X0 + sc.e * DW : 0,
+        n = sc ? sc.e - sc.s : 0,
+        m = y + RH / 2;
+      return {
+        r,
+        y,
+        m,
+        x1,
+        x2,
+        kind: !sc ? null : !n ? 'ms' : r.children.length ? 'sum' : 'bar',
+        crit: show.crit && !!r.crit,
+        early: !!r.early,
+        sumPath: `M${x1} ${m - 5}H${x2}V${m + 6}l-5 -5H${x1 + 5}l-5 5Z`,
+        msPoints: `${x1},${m - 8} ${x1 + 8},${m} ${x1},${m + 8} ${x1 - 8},${m}`,
+        tip: !sc
+          ? ''
+          : `${r.name}: ${n ? `${fmt(cal[sc.s])} – ${fmt(cal[sc.e - 1])} (${n} ${unit})` : fmt(cal[sc.s])}${r.crit ? ' – kritisch' : ''}${r.early ? ' – ⚠ früher, als die Vorgänger erlauben' : ''}`,
+      };
+    });
     return {
       W,
       H,
@@ -83,29 +140,8 @@ export class Gantt {
         week: i > 0 && d.getDay() === 1,
         today: d.getTime() === now,
       })),
-      rows: rows.map((r, k) => {
-        const y = HH + k * RH,
-          sc = r.sched;
-        const x1 = sc ? X0 + sc.s * DW : 0,
-          x2 = sc ? X0 + sc.e * DW : 0,
-          n = sc ? sc.e - sc.s : 0,
-          m = y + RH / 2;
-        return {
-          r,
-          y,
-          m,
-          x1,
-          x2,
-          kind: !sc ? null : !n ? 'ms' : r.children.length ? 'sum' : 'bar',
-          crit: show.crit && !!r.crit,
-          early: !!r.early,
-          sumPath: `M${x1} ${m - 5}H${x2}V${m + 6}l-5 -5H${x1 + 5}l-5 5Z`,
-          msPoints: `${x1},${m - 8} ${x1 + 8},${m} ${x1},${m + 8} ${x1 - 8},${m}`,
-          tip: !sc
-            ? ''
-            : `${r.name}: ${n ? `${fmt(cal[sc.s])} – ${fmt(cal[sc.e - 1])} (${n} ${unit})` : fmt(cal[sc.s])}${r.crit ? ' – kritisch' : ''}${r.early ? ' – ⚠ früher, als die Vorgänger erlauben' : ''}`,
-        };
-      }),
+      arrows: show.dep ? depArrows(items, RH) : [],
+      rows: items,
     };
   });
 

@@ -2,7 +2,14 @@ import { computed, effect, Injectable, signal, untracked } from '@angular/core';
 import { editPlan, parse, PlanOp, SAMPLE, toData, toText } from './plan';
 import { decodeShare, encodeShare } from './share';
 
-export type Show = { sum: boolean; ap: boolean; ms: boolean; person: boolean; crit: boolean };
+export type Show = {
+  sum: boolean;
+  ap: boolean;
+  ms: boolean;
+  person: boolean;
+  crit: boolean;
+  dep: boolean; // Abhängigkeitspfeile im Gantt
+};
 
 const load = (k: string) => {
   try {
@@ -94,6 +101,7 @@ export class PlanStore {
     ms: true,
     person: true,
     crit: true,
+    dep: true,
     ...loadShow(),
   });
   // Dauern in Werktagen, Wochenenden verschwinden aus der Zeitachse

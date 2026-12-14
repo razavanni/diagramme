@@ -26,6 +26,7 @@ export class Editor {
     ['ms', 'Meilensteine'],
     ['person', 'Verantwortliche'],
     ['crit', 'Kritischer Pfad'],
+    ['dep', 'Abhängigkeiten'],
   ];
 
   // ---------- Projekte ----------

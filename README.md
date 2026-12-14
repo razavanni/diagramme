@@ -37,7 +37,7 @@
 
 ### Gantt-Diagramm
 - Termine aus Dauern und Vorgängern, inkl. `EE`, `AA`, `AE`
-- **Kritischer Pfad** in Rot
+- **Kritischer Pfad** in Rot, **Pfeile** für die Abhängigkeiten, gestrichelte **Heute-Linie**
 - **Nur Werktage** – Wochenenden ausblenden
 - **Kopf & Vorgänge fixieren** (Schalter) – beim Scrollen bleiben Datumszeile und linke Spalten stehen
 - **Balken ziehen** zum Verschieben, an einem Rand zum Verlängern oder Verkürzen (links oder rechts) – der Text passt sich an
