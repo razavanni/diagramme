@@ -33,6 +33,7 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 | `src/app/plan.ts` | **Reine Logik ohne Angular**: `parse` (Text → Baum), `flatten` (PSP-Codes), `schedule` (Termine, Beziehungen, kritischer Pfad), `calendar` (Kalender-/Werktage), `editLine` (ein Feld in einer Zeile ändern), `addBar`, `editPlan` (Ändern/Anlegen/Löschen/Verschieben mit Umschreiben der Verweise), `toData`/`toText` (JSON) |
 | `src/app/share.ts` | Plan ↔ Teilen-Link (JSON → deflate-raw → base64url im `#plan=`-Teil) |
 | `src/app/store.ts` | `PlanStore` (root-Service): alle Signals (`text`, `start`, `view`, `orient`, `show`, `workdays`, `width`), Speichern in localStorage, Projekte (`projects`, `open`, `addProject`, Auto-Speichern), Undo/Redo-Verlauf je Projekt, `edit()`, `applyData()` (JSON-Import), `importProject()` (Link → neues Projekt), Teilen |
+| `src/app/changelog.ts` | `CHANGELOG`: Änderungen je Version, im Dialog „Neuerungen“ der Seitenleiste |
 | `src/app/version.ts` | `VERSION` (per `--define APP_VERSION` beim Build, lokal `dev`) und `watchForUpdates()` |
 | `src/app/app.ts` | Nur Layout: Seitenleiste, Trennleiste, Zeichenfläche, PNG-Export, Strg+Z/Strg+Y |
 | `src/app/editor/` | Seitenleiste: Ansicht, Einstellungen, Textfeld, Hilfe, Export/Import/Teilen, Versionsanzeige |
@@ -88,6 +89,8 @@ Projektleitung | Toni Teilzeit
 5. **localStorage-Schlüssel** (`psp-input`, `psp-start`, `psp-view`, `psp-orient`, `psp-show`, `psp-workdays`,
    `psp-editor-width`, `psp-pin`, `psp-projects`, `psp-current`, `psp-autosave`) nicht umbenennen, sonst verlieren Nutzer ihren Plan.
 6. Im Browser prüfen (Dev-Server), nicht nur bauen.
+7. **Changelog**: vor jedem Push oben in `src/app/changelog.ts` einen Eintrag für die nächste Version ergänzen
+   (= letzte `run_number` + 1, siehe Actions-API unten), kurz und aus Nutzersicht.
 
 ## Fallstricke
 

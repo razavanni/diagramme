@@ -61,7 +61,7 @@
 - **Mehrere Projekte** mit Namen und Änderungsdatum, gespeichert im Browser – später am selben Rechner weiterarbeiten. **Automatisch speichern** ist an, abschaltbar (dann mit „Speichern“-Knopf)
 - **Strg+Z / Strg+Y** – Rückgängig und Wiederholen für alle Änderungen (Text, Plan, Gantt), getrennt je Projekt
 - Hell- und Dunkelmodus nach Systemeinstellung
-- Versionsnummer unten in der Seitenleiste; ist eine neue Version online, lädt die Seite von selbst neu (der Plan bleibt erhalten)
+- Versionsnummer unten in der Seitenleiste, daneben **Neuerungen** mit allen Änderungen je Version; ist eine neue Version online, lädt die Seite von selbst neu (der Plan bleibt erhalten)
 - Keine Anmeldung, nichts wird hochgeladen – alles bleibt im eigenen Browser
 
 </td>
@@ -175,7 +175,8 @@ npm run build    # Build nach dist/planwerk/browser
 |---|---|
 | [`src/app/plan.ts`](src/app/plan.ts) | Logik ohne Angular: Parser, Terminplanung, kritischer Pfad, Kalender, Änderungen im Plan, JSON |
 | [`src/app/share.ts`](src/app/share.ts) | Plan ↔ Teilen-Link (komprimiert, base64url) |
-| [`src/app/store.ts`](src/app/store.ts) | `PlanStore`: gemeinsamer Zustand aller Komponenten, Speichern im Browser, Import, Teilen |
+| [`src/app/store.ts`](src/app/store.ts) | `PlanStore`: gemeinsamer Zustand aller Komponenten, Projekte, Speichern im Browser, Import, Teilen |
+| [`src/app/changelog.ts`](src/app/changelog.ts) | Änderungen je Version (Dialog „Neuerungen“) |
 | [`src/app/app.ts`](src/app/app.ts) | Layout: Seitenleiste, Trennleiste, Zeichenfläche, PNG-Export |
 | [`src/app/editor/`](src/app/editor) | Seitenleiste: Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen |
 | [`src/app/psp/`](src/app/psp) | Projektstrukturplan inkl. Bearbeiten und Drag & Drop |

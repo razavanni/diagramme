@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { download, PlanStore, Project, Show } from '../store';
+import { CHANGELOG } from '../changelog';
 import { VERSION } from '../version';
 
 // Seitenleiste: Projekte, Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen
@@ -17,6 +18,8 @@ export class Editor {
   readonly saveImage = output(); // PNG braucht die Zeichenfläche, die liegt in App
   readonly note = signal(''); // kurze Rückmeldung unter den Knöpfen
   readonly version = VERSION;
+  readonly changelog = CHANGELOG;
+  readonly fmtDay = (d: string) => new Date(d + 'T00:00').toLocaleDateString('de-DE');
   readonly showOpts: [keyof Show, string][] = [
     ['sum', 'Sammelbalken'],
     ['ap', 'Arbeitspakete'],

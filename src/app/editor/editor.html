@@ -193,5 +193,38 @@
 </dialog>
 <p class="-mt-2 text-center text-[11px] text-muted">
   Version {{ version }} ·
+  <button class="cursor-pointer underline-offset-2 hover:text-fg hover:underline" (click)="logDlg.showModal()">Neuerungen</button> ·
   <a class="underline-offset-2 hover:text-fg hover:underline" href="https://github.com/razavanni/diagramme/issues/new" target="_blank" rel="noopener">Feedback</a>
 </p>
+
+<!-- Changelog: alle Versionen, neueste zuerst; die laufende ist markiert -->
+<dialog #logDlg class="m-auto w-[min(480px,92vw)] rounded-xl border border-border bg-panel p-0 text-fg shadow-xl backdrop:bg-black/40">
+  <div class="flex max-h-[80vh] flex-col gap-3 p-5 text-sm">
+    <h2 class="text-base font-semibold">Neuerungen</h2>
+    <ol class="-mr-2 flex flex-col gap-4 overflow-auto pr-2">
+      @for (r of changelog; track r.version) {
+        <li>
+          <div class="flex items-baseline gap-2">
+            <span class="font-semibold">Version {{ r.version }}</span>
+            @if (r.version === version) {
+              <span class="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent">aktuell</span>
+            }
+            <span class="ml-auto text-xs text-muted">{{ fmtDay(r.date) }}</span>
+          </div>
+          <ul class="mt-1 list-disc space-y-0.5 pl-5 text-muted">
+            @for (c of r.changes; track $index) {
+              <li>{{ c }}</li>
+            }
+          </ul>
+          @if (r.by) {
+            <p class="mt-1 pl-5 text-xs text-muted">
+              Beitrag von <a class="font-medium text-accent underline-offset-2 hover:underline" [href]="r.by.url" target="_blank" rel="noopener">{{ r.by.name }}</a>
+              @if (r.pr) { · <a class="text-accent underline-offset-2 hover:underline" [href]="r.pr" target="_blank" rel="noopener">Pull Request ansehen</a> }
+            </p>
+          }
+        </li>
+      }
+    </ol>
+    <button class="cursor-pointer self-end rounded-lg px-3 py-2 text-muted hover:bg-canvas" (click)="logDlg.close()">Schließen</button>
+  </div>
+</dialog>
