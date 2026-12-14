@@ -15,6 +15,7 @@ export const CHANGELOG: Release[] = [
     changes: [
       'Gantt: gestrichelte Heute-Linie, das heutige Datum ist hervorgehoben',
       'Gantt: Pfeile zeigen die Abhängigkeiten (nach, EE, AA, AE) – unter „Anzeigen“ abschaltbar',
+      'Rückfragen (Umbenennen, Löschen, Speichern, Import) als eigene Dialoge im Stil der App statt grauer Browser-Fenster',
     ],
   },
   {

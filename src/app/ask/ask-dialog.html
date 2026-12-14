@@ -1,0 +1,28 @@
+<dialog #dialog class="m-auto w-[min(420px,92vw)] rounded-xl border border-border bg-panel p-0 text-fg shadow-xl backdrop:bg-black/40"
+  (close)="ask.req()?.done(null)">
+  @if (ask.req(); as r) {
+    <div class="flex flex-col gap-3 p-5 text-sm">
+      <h2 class="text-base font-semibold">{{ r.title }}</h2>
+      @if (r.text) {
+        <p class="whitespace-pre-line text-muted">{{ r.text }}</p>
+      }
+      @if (r.input != null) {
+        @if (r.multiline) {
+          <textarea data-ask-input rows="6" spellcheck="false" [readOnly]="r.readonly" [value]="r.input" [attr.aria-label]="r.title"
+            class="resize-y rounded-md border border-border bg-bg px-2.5 py-1.5 font-[Consolas,monospace] text-xs outline-none focus:border-accent"></textarea>
+        } @else {
+          <input data-ask-input [readOnly]="r.readonly" [value]="r.input" [attr.aria-label]="r.title" (keydown.enter)="enter($event, r)"
+            class="rounded-md border border-border bg-bg px-2.5 py-1.5 outline-none focus:border-accent">
+        }
+      }
+      <div class="mt-1 flex justify-end gap-2">
+        @for (b of r.buttons; track b.value) {
+          <button type="button" [attr.data-ask-main]="b.kind ? '' : null" (click)="pick(r, b.value)"
+            [class]="b.kind === 'primary' ? 'cursor-pointer rounded-lg bg-accent px-4 py-2 font-medium text-on-accent hover:opacity-90'
+              : b.kind === 'danger' ? 'cursor-pointer rounded-lg bg-crit px-4 py-2 font-medium text-white hover:opacity-90'
+              : 'cursor-pointer rounded-lg border border-border bg-bg px-3 py-2 hover:bg-canvas'">{{ b.label }}</button>
+        }
+      </div>
+    </div>
+  }
+</dialog>

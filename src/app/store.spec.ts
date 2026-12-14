@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PlanStore } from './store';
+import { Ask } from './ask/ask';
 
 describe('PlanStore: Rückgängig/Wiederholen', () => {
   let store: PlanStore;
@@ -110,5 +111,25 @@ describe('PlanStore: Projekte', () => {
     TestBed.tick();
     expect(saved()[0].text).toBe('Entwurf');
     expect(store.dirty()).toBe(false);
+  });
+
+  it('fragt ohne Auto-Speichern vor neuem Projekt: Abbrechen lässt alles, wie es ist', async () => {
+    store = TestBed.inject(PlanStore);
+    const ask = TestBed.inject(Ask);
+    store.autosave.set(false);
+    set('Entwurf');
+    store.addProject('Neu');
+    expect(ask.req()?.title).toBe('Ungespeicherte Änderungen');
+    ask.req()!.done('cancel');
+    await new Promise((r) => setTimeout(r));
+    expect(store.projects().length).toBe(1);
+    expect(store.text()).toBe('Entwurf');
+
+    store.addProject('Neu');
+    ask.req()!.done('save');
+    await new Promise((r) => setTimeout(r));
+    TestBed.tick();
+    expect(store.text()).toBe('Neu');
+    expect(saved()[0].text).toBe('Entwurf'); // vorher gespeichert
   });
 });

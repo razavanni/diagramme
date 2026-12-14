@@ -1,6 +1,7 @@
-import { computed, effect, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { editPlan, parse, PlanOp, SAMPLE, toData, toText } from './plan';
 import { decodeShare, encodeShare } from './share';
+import { Ask } from './ask/ask';
 
 export type Show = {
   sum: boolean;
@@ -114,6 +115,7 @@ export class PlanStore {
   // text/start/workdays sind die Arbeitskopie (psp-input usw., überlebt Neuladen auch ungespeichert);
   // psp-projects hält die gespeicherten Stände.
   // shortcut: zwei offene Tabs überschreiben sich die Projektliste, bei Bedarf "storage"-Event auswerten
+  private readonly dialogs = inject(Ask);
   readonly projects = signal<Project[]>(loadProjects());
   readonly current = signal(load('psp-current') ?? '');
   readonly autosave = signal(load('psp-autosave') !== 'false');
@@ -137,8 +139,9 @@ export class PlanStore {
     effect(() => {
       if (!save('psp-projects', JSON.stringify(this.projects())) && !warned) {
         warned = true;
-        alert(
-          'Speichern fehlgeschlagen – der Browser-Speicher ist voll. Bitte alte Projekte löschen oder als JSON exportieren.',
+        this.dialogs.info(
+          'Speichern fehlgeschlagen',
+          'Der Browser-Speicher ist voll. Bitte alte Projekte löschen oder als JSON exportieren.',
         );
       }
       save('psp-current', this.current());
@@ -180,10 +183,28 @@ export class PlanStore {
     );
   }
 
-  // Ohne Auto-Speichern vor dem Wechsel fragen, ob die Änderungen bleiben sollen
-  private leave() {
-    const ask = `Änderungen an „${this.project()?.name}“ speichern?\n\nOK = speichern, Abbrechen = verwerfen`;
-    if (this.dirty() && (this.autosave() || confirm(ask))) this.saveProject();
+  // Vor dem Wechsel: Änderungen sichern. Ohne Auto-Speichern fragen – true = weiter, false = Wechsel abbrechen.
+  // Ohne Rückfrage synchron, damit der Wechsel sofort passiert (und in Tests ohne await prüfbar ist).
+  private leave(): boolean | Promise<boolean> {
+    if (!this.dirty()) return true;
+    if (this.autosave()) {
+      this.saveProject();
+      return true;
+    }
+    return this.dialogs
+      .open({
+        title: 'Ungespeicherte Änderungen',
+        text: `Änderungen an „${this.project()?.name}“ speichern?`,
+        buttons: [
+          { label: 'Abbrechen', value: 'cancel' },
+          { label: 'Verwerfen', value: 'discard' },
+          { label: 'Speichern', value: 'save', kind: 'primary' },
+        ],
+      })
+      .then(({ value }) => {
+        if (value === 'save') this.saveProject();
+        return value === 'save' || value === 'discard';
+      });
   }
 
   // Projekt öffnen; jedes Projekt behält seinen eigenen Rückgängig-Verlauf.
@@ -191,7 +212,13 @@ export class PlanStore {
   open(id: string, ask = true) {
     const p = this.projects().find((x) => x.id === id);
     if (!p || id === this.current()) return;
-    if (ask) this.leave();
+    const ok = ask ? this.leave() : true;
+    if (ok instanceof Promise) ok.then((go) => go && this.open(id, false));
+    else if (ok) this.switchTo(p);
+  }
+
+  private switchTo(p: Project) {
+    const id = p.id;
     this.histories.set(this.current(), { past: this.past, future: this.future });
     ({ past: this.past, future: this.future } = this.histories.get(id) ?? { past: [], future: [] });
     this.last = p.text; // der Wechsel selbst ist kein Rückgängig-Schritt
@@ -209,8 +236,14 @@ export class PlanStore {
 
   addProject(name: string, text = name, start = today, workdays = this.workdays()) {
     const p = this.record(name, text, start, workdays);
+    const ok = this.leave(); // erst fragen, dann anlegen – bei Abbrechen bleibt nichts zurück
+    if (ok instanceof Promise) ok.then((go) => go && this.insert(p));
+    else if (ok) this.insert(p);
+  }
+
+  private insert(p: Project) {
     this.projects.update((ps) => [...ps, p]);
-    this.open(p.id);
+    this.switchTo(p);
   }
 
   rename(id: string, name: string) {
@@ -222,7 +255,7 @@ export class PlanStore {
       const rest = this.projects().filter((p) => p.id !== id);
       const other = rest.sort((a, b) => b.updated - a.updated)[0];
       if (other) this.open(other.id, false);
-      else this.addProject('Neues Projekt');
+      else this.insert(this.record('Neues Projekt', 'Neues Projekt', today, this.workdays()));
     }
     this.histories.delete(id);
     this.projects.update((ps) => ps.filter((p) => p.id !== id));
@@ -293,7 +326,7 @@ export class PlanStore {
       this.stepBefore = this.stepAfter = true;
       this.text.set(t);
     } catch (err) {
-      alert((err as Error).message);
+      this.dialogs.info('Änderung nicht möglich', (err as Error).message);
     }
   }
 
@@ -318,10 +351,11 @@ export class PlanStore {
   }
 
   // Übernimmt Daten aus Datei oder Link. Wirft bei ungültigem Inhalt; false = Nutzer hat abgebrochen.
-  applyData(data: any, question: string): boolean {
+  async applyData(data: any, question: string): Promise<boolean> {
     const text = toText(data?.plan); // prüft die Struktur
     const cur = this.text();
-    if (cur.trim() && cur !== SAMPLE && cur !== text && !confirm(question)) return false;
+    if (cur.trim() && cur !== SAMPLE && cur !== text)
+      if (!(await this.dialogs.confirm('Plan ersetzen?', question, 'Ersetzen'))) return false;
     this.text.set(text);
     const { start, workdays } = settings(data);
     if (start) this.start.set(start);
@@ -341,7 +375,7 @@ export class PlanStore {
     try {
       this.importProject(await decodeShare(code));
     } catch {
-      alert('Der geteilte Link ist ungültig oder unvollständig.');
+      this.dialogs.info('Link ungültig', 'Der geteilte Link ist ungültig oder unvollständig.');
     }
   }
 }

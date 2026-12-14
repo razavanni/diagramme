@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, output, signal, viewChild } fr
 import { download, PlanStore, Project, Show } from '../store';
 import { CHANGELOG } from '../changelog';
 import { VERSION } from '../version';
+import { Ask } from '../ask/ask';
 
 // Seitenleiste: Projekte, Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen
 @Component({
@@ -15,6 +16,7 @@ import { VERSION } from '../version';
 })
 export class Editor {
   readonly store = inject(PlanStore);
+  private readonly ask = inject(Ask);
   readonly saveImage = output(); // PNG braucht die Zeichenfläche, die liegt in App
   readonly note = signal(''); // kurze Rückmeldung unter den Knöpfen
   readonly version = VERSION;
@@ -36,21 +38,21 @@ export class Editor {
   readonly fmt = (ms?: number) =>
     ms ? new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '';
 
-  newProject(dlg: HTMLDialogElement) {
-    const name = prompt('Name des neuen Projekts:', 'Neues Projekt')?.trim();
+  async newProject(dlg: HTMLDialogElement) {
+    const name = await this.ask.prompt('Neues Projekt', 'Neues Projekt', 'Anlegen');
     if (!name) return;
     this.store.addProject(name);
     dlg.close();
   }
 
-  rename(p: Project) {
-    const name = prompt('Neuer Name:', p.name)?.trim();
+  async rename(p: Project) {
+    const name = await this.ask.prompt('Projekt umbenennen', p.name, 'Umbenennen');
     if (name) this.store.rename(p.id, name);
   }
 
-  remove(p: Project) {
-    if (confirm(`Projekt „${p.name}“ endgültig löschen? Das lässt sich nicht rückgängig machen.`))
-      this.store.remove(p.id);
+  async remove(p: Project) {
+    const text = `„${p.name}“ endgültig löschen? Das lässt sich nicht rückgängig machen.`;
+    if (await this.ask.confirm('Projekt löschen', text, 'Löschen', true)) this.store.remove(p.id);
   }
 
   toggle(k: keyof Show, on: boolean) {
@@ -203,7 +205,7 @@ export class Editor {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.flash('project.json heruntergeladen');
     } else if (!(await this.copy(json, 'JSON in die Zwischenablage kopiert')))
-      prompt('Kopieren war nicht erlaubt – hier markieren und kopieren:', json);
+      this.ask.info('Kopieren war nicht erlaubt', 'Hier markieren und kopieren (Strg+A, Strg+C):', json);
   }
 
   async importClipboard() {
@@ -213,7 +215,12 @@ export class Editor {
       text = await navigator.clipboard.readText();
     } catch {
       // Lesen verweigert (Firefox/ohne Erlaubnis): selbst einfügen lassen
-      text = prompt('Zugriff auf die Zwischenablage nicht erlaubt – JSON hier einfügen (Strg+V):');
+      text = await this.ask.prompt(
+        'Zwischenablage gesperrt – JSON hier einfügen (Strg+V)',
+        '',
+        'Importieren',
+        true,
+      );
     }
     if (text?.trim())
       this.load(text, 'Die aktuelle Eingabe wird durch das eingefügte JSON ersetzt. Fortfahren?');
@@ -229,18 +236,18 @@ export class Editor {
       );
   }
 
-  private load(json: string, question: string) {
+  private async load(json: string, question: string) {
     try {
-      if (this.store.applyData(JSON.parse(json), question)) this.flash('Plan importiert');
+      if (await this.store.applyData(JSON.parse(json), question)) this.flash('Plan importiert');
     } catch (err) {
-      alert('Import fehlgeschlagen: ' + (err as Error).message);
+      this.ask.info('Import fehlgeschlagen', (err as Error).message);
     }
   }
 
   async share() {
     const url = await this.store.shareUrl();
     if (!(await this.copy(url, 'Link kopiert – einfach einfügen und verschicken')))
-      prompt('Diesen Link kopieren und verschicken:', url);
+      this.ask.info('Link teilen', 'Diesen Link kopieren und verschicken:', url);
   }
 
   // true = kopiert; Zwischenablage kann z. B. ohne HTTPS oder ohne Erlaubnis gesperrt sein

@@ -38,6 +38,7 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 | `src/app/app.ts` | Nur Layout: Seitenleiste, Trennleiste, Zeichenfläche, PNG-Export, Strg+Z/Strg+Y |
 | `src/app/editor/` | Seitenleiste: Ansicht, Einstellungen, Textfeld, Hilfe, Export/Import/Teilen, Versionsanzeige |
 | `src/app/psp/` | Strukturplan: Klick-Bearbeitung, Drag & Drop, Hover-Knöpfe (+ / Stift) |
+| `src/app/ask/` | `Ask`-Dienst (`confirm`, `prompt`, `info`, `open` mit eigenen Knöpfen) + `AskDialog` in `app.html` – **statt `alert`/`confirm`/`prompt` des Browsers** |
 | `src/app/node-dialog/` | Dialog zum Anlegen, Bearbeiten, Löschen eines Punkts |
 | `src/app/gantt/` | Gantt-Diagramm (SVG im Template), Balken ziehen, + in leeren Zeilen, Verantwortliche per Klick ändern; vier SVGs (Ecke, Datumszeile, Vorgänge, Fläche) mit gleichen Koordinaten und eigener `viewBox`, damit Kopf und linke Spalten per `sticky` fixierbar sind (`store.pin`) |
 | `public/favicon.svg` | Logo (Projektkasten + Gantt-Balken), hell/dunkel per `prefers-color-scheme`; in der Seitenleiste als Inline-SVG mit Theme-Farben – beide gleich halten |

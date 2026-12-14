@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { NodeFields, parse, PlanNode } from '../plan';
 import { PlanStore } from '../store';
+import { Ask } from '../ask/ask';
 
 // Dialog zum Anlegen eines Unterpunkts oder Bearbeiten/Löschen eines Punkts im Strukturplan
 @Component({
@@ -17,6 +18,7 @@ import { PlanStore } from '../store';
 })
 export class NodeDialog {
   private readonly store = inject(PlanStore);
+  private readonly ask = inject(Ask);
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   readonly dlg = signal<{ code: string | null; parent: string | null; f: NodeFields } | null>(null);
@@ -56,9 +58,11 @@ export class NodeDialog {
     );
   }
 
-  remove() {
+  async remove() {
     const d = this.dlg();
-    if (!d?.code || !confirm(`„${d.f.name}“ mit allen Unterpunkten löschen?`)) return;
+    if (!d?.code) return;
+    const ok = await this.ask.confirm('Punkt löschen', `„${d.f.name}“ mit allen Unterpunkten löschen?`, 'Löschen', true);
+    if (!ok) return;
     this.store.edit({ kind: 'remove', code: d.code });
     this.close();
   }

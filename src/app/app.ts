@@ -4,17 +4,20 @@ import { download, PlanStore } from './store';
 import { Editor } from './editor/editor';
 import { Psp } from './psp/psp';
 import { Gantt } from './gantt/gantt';
+import { Ask } from './ask/ask';
+import { AskDialog } from './ask/ask-dialog';
 import { watchForUpdates } from './version';
 
 // Layout: Seitenleiste | Trennleiste | Zeichenfläche (Strukturplan oder Gantt)
 @Component({
   selector: 'app-root',
-  imports: [Editor, Psp, Gantt],
+  imports: [Editor, Psp, Gantt, AskDialog],
   templateUrl: './app.html',
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class App {
   readonly store = inject(PlanStore);
+  private readonly ask = inject(Ask);
   readonly dragging = signal(false);
   private readonly out = viewChild.required<ElementRef<HTMLElement>>('out');
 
@@ -31,7 +34,7 @@ export class App {
     const k = e.key.toLowerCase(),
       t = e.target as HTMLElement;
     if (!(e.ctrlKey || e.metaKey) || e.altKey || (k !== 'z' && k !== 'y')) return;
-    if (t.isContentEditable || t.tagName === 'INPUT') return;
+    if (t.isContentEditable || t.tagName === 'INPUT' || t.closest('dialog')) return;
     e.preventDefault();
     if (k === 'y' || e.shiftKey) this.store.redo();
     else this.store.undo();
@@ -67,7 +70,7 @@ export class App {
       });
       download(url, this.store.view() === 'gantt' ? 'gantt.png' : 'projektstrukturplan.png');
     } catch (err) {
-      alert('Bild konnte nicht erstellt werden: ' + err);
+      this.ask.info('Bild konnte nicht erstellt werden', String(err));
     }
   }
 }
