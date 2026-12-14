@@ -30,7 +30,7 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 
 | Datei | Aufgabe |
 |---|---|
-| `src/app/plan.ts` | **Reine Logik ohne Angular**: `parse` (Text → Baum), `flatten` (PSP-Codes), `schedule` (Termine, Beziehungen, kritischer Pfad), `calendar` (Kalender-/Werktage), `editLine` (ein Feld in einer Zeile ändern), `addBar`, `editPlan` (Ändern/Anlegen/Löschen/Verschieben mit Umschreiben der Verweise), `toData`/`toText` (JSON) |
+| `src/app/plan.ts` | **Reine Logik ohne Angular**: `parse` (Text → Baum), `flatten` (PSP-Codes), `schedule` (Termine, Beziehungen, kritischer Pfad), `calendar` (Kalender-/Werktage), `editLine` (ein Feld in einer Zeile ändern), `addBar`, `editPlan` (Ändern/Anlegen/Löschen/Verschieben mit Umschreiben der Verweise), `TEMPLATES` (Vorlagen für neue Projekte), `toData`/`toText` (JSON) |
 | `src/app/share.ts` | Plan ↔ Teilen-Link (JSON → deflate-raw → base64url im `#plan=`-Teil) |
 | `src/app/store.ts` | `PlanStore` (root-Service): alle Signals (`text`, `start`, `view`, `orient`, `show`, `workdays`, `width`), Speichern in localStorage, Projekte (`projects`, `open`, `addProject`, Auto-Speichern), Undo/Redo-Verlauf je Projekt, `edit()`, `applyData()` (JSON-Import), `importProject()` (Link → neues Projekt), Teilen |
 | `src/app/changelog.ts` | `CHANGELOG`: Änderungen je Version, im Dialog „Neuerungen“ der Seitenleiste |

@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { download, PlanStore, Project, Show } from '../store';
 import { CHANGELOG } from '../changelog';
+import { TEMPLATES } from '../plan';
 import { VERSION } from '../version';
 import { Ask } from '../ask/ask';
 
@@ -38,10 +39,16 @@ export class Editor {
   readonly fmt = (ms?: number) =>
     ms ? new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '';
 
-  async newProject(dlg: HTMLDialogElement) {
-    const name = await this.ask.prompt('Neues Projekt', 'Neues Projekt', 'Anlegen');
+  readonly templates = TEMPLATES;
+  readonly tpl = signal('school');
+  readonly creating = signal(false);
+
+  create(name: string, dlg: HTMLDialogElement) {
+    name = name.trim();
     if (!name) return;
-    this.store.addProject(name);
+    const t = TEMPLATES.find((x) => x.id === this.tpl()) ?? TEMPLATES[0];
+    this.store.addProject(name, t.text(name));
+    this.creating.set(false);
     dlg.close();
   }
 

@@ -58,7 +58,7 @@
 <td valign="top">
 
 ### Sonst noch
-- **Mehrere Projekte** mit Namen und Änderungsdatum, gespeichert im Browser – später am selben Rechner weiterarbeiten. **Automatisch speichern** ist an, abschaltbar (dann mit „Speichern“-Knopf)
+- **Mehrere Projekte** mit Namen und Änderungsdatum, neu aus einer **Vorlage** (Leer, Beispiel, Schulprojekt), gespeichert im Browser – später am selben Rechner weiterarbeiten. **Automatisch speichern** ist an, abschaltbar (dann mit „Speichern“-Knopf)
 - **Strg+Z / Strg+Y** – Rückgängig und Wiederholen für alle Änderungen (Text, Plan, Gantt), getrennt je Projekt
 - Hell- und Dunkelmodus nach Systemeinstellung
 - Versionsnummer unten in der Seitenleiste, daneben **Neuerungen** mit allen Änderungen je Version; ist eine neue Version online, lädt die Seite von selbst neu (der Plan bleibt erhalten)

@@ -1,4 +1,4 @@
-import { calendar, addBar, editLine, editPlan, flatten, parse, SAMPLE, schedule, toData, toText } from './plan';
+import { calendar, addBar, editLine, editPlan, flatten, parse, SAMPLE, schedule, TEMPLATES, toData, toText } from './plan';
 
 const days = (start: string, n: number, workdays: boolean) =>
   calendar(new Date(start + 'T00:00'), n, workdays).map((d) => d.getDate());
@@ -187,5 +187,16 @@ describe('addBar', () => {
   it('lässt "ab Tag" weg, wenn das Paket dort ohnehin startet', () => {
     expect(addBar('A | 3d\nB | nach 1', 1, 3)).toBe('A | 3d\nB | nach 1 | 1d');
     expect(addBar('A', 0, 0)).toBe('A | 1d');
+  });
+});
+
+describe('TEMPLATES', () => {
+  it('liefern planbare Texte mit dem Projektnamen ganz oben', () => {
+    for (const t of TEMPLATES) {
+      const rows = flatten(parse(t.text('Mein Projekt')));
+      expect(rows[0].name, t.id).toBe('Mein Projekt');
+      expect(() => schedule(rows), t.id).not.toThrow();
+    }
+    expect(TEMPLATES[1].text('X').split('\n')[0]).toBe('X | Toni Teilzeit');
   });
 });

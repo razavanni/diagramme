@@ -310,3 +310,33 @@ export const SAMPLE = `Projektleitung | Toni Teilzeit
 \t\t> Abnahme | 1d
 \t\t> Doku | 2d
 \t\t> Projektende | 0d | nach 1.3.1, 1.3.2`;
+
+// Vorlagen für neue Projekte; der oberste Punkt bekommt den Projektnamen
+export const TEMPLATES: { id: string; label: string; hint: string; text: (name: string) => string }[] = [
+  { id: 'empty', label: 'Leer', hint: 'Nur der Projektname', text: (name) => name },
+  {
+    id: 'sample',
+    label: 'Beispiel',
+    hint: 'Alle Schreibweisen zum Ausprobieren',
+    text: (name) => SAMPLE.replace(/^[^|\n]+/, name + ' '),
+  },
+  {
+    id: 'school',
+    label: 'Schulprojekt',
+    hint: 'Planung, Durchführung, Präsentation',
+    text: (name) => `${name}
+\tPlanung
+\t\t> Thema festlegen | 2d
+\t\t> Aufgaben verteilen | 1d | nach 1.1.1
+\t\t> Projektplan erstellen | 2d | nach 1.1.2
+\t\t> Planung fertig | 0d | nach 1.1.3
+\tDurchführung | nach 1.1
+\t\t> Recherche | 5d
+\t\t> Umsetzung | 10d | nach 1.2.1
+\t\t> Zwischenstand vorstellen | 0d | nach 1.2.2
+\tAbschluss | nach 1.2
+\t\t> Dokumentation | 4d
+\t\t> Präsentation vorbereiten | 3d | nach 1.3.1
+\t\t> Präsentation | 0d | nach 1.3.2`,
+  },
+];
