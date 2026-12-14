@@ -10,6 +10,7 @@
         @if (store.show().crit) { <span class="flex items-center gap-1.5"><span class="h-2.5 w-5 rounded-sm bg-crit"></span> Kritischer Pfad</span> }
         <span class="flex items-center gap-1.5"><span class="h-1.5 w-5 bg-fg"></span> Sammelvorgang</span>
         <span class="flex items-center gap-1.5"><span class="size-2.5 rotate-45 bg-fg"></span> Meilenstein</span>
+        @if (g.todayX != null) { <span class="flex items-center gap-1.5"><span class="h-3 border-l-2 border-dashed border-accent"></span> Heute</span> }
         @if (g.anyEarly) { <span class="flex items-center gap-1.5"><span class="h-2.5 w-5 rounded-sm border-2 border-warn bg-bar"></span> vor Vorgänger gelegt</span> }
         <span class="ml-auto">Balken ziehen = verschieben, Rand ziehen = Dauer ändern · Dauern in {{ store.workdays() ? 'Werktagen (Mo–Fr)' : 'Kalendertagen' }}</span>
       </div>
@@ -28,7 +29,7 @@
           @for (d of g.days; track $index) {
             @if (d.month) { <text class="fill-fg font-semibold" [attr.x]="d.x + 6" y="14">{{ d.month }}</text> }
             <text class="fill-muted text-[10px]" [attr.x]="d.x + g.DW! / 2" y="33" text-anchor="middle">{{ d.wd }}</text>
-            <text class="fill-fg text-[12px]" [attr.x]="d.x + g.DW! / 2" y="47" text-anchor="middle">{{ d.date }}</text>
+            <text [class]="d.today ? 'fill-accent text-[12px] font-bold' : 'fill-fg text-[12px]'" [attr.x]="d.x + g.DW! / 2" y="47" text-anchor="middle">{{ d.date }}</text>
           }
         </svg>
 
@@ -106,4 +107,8 @@
   <svg:line class="stroke-box" [attr.x1]="g.X0" y1="0" [attr.x2]="g.X0" [attr.y2]="g.H" />
   <svg:line class="stroke-box" x1="0" [attr.y1]="g.HH" [attr.x2]="g.W" [attr.y2]="g.HH" />
   <svg:line class="stroke-box" x1="0" [attr.y1]="g.H" [attr.x2]="g.W" [attr.y2]="g.H" />
+  @if (g.todayX != null) {
+    <!-- Heute-Linie: unter den Balken, damit sie nichts verdeckt -->
+    <svg:line class="stroke-accent" [attr.x1]="g.todayX" y1="20" [attr.x2]="g.todayX" [attr.y2]="g.H" stroke-width="2" stroke-dasharray="4 3"><svg:title>Heute</svg:title></svg:line>
+  }
 </ng-template>

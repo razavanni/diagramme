@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.23',
+    date: '2026-12-14',
+    changes: ['Gantt: gestrichelte Heute-Linie, das heutige Datum ist hervorgehoben'],
+  },
+  {
     version: '1.22',
     date: '2026-12-14',
     changes: ['Neu: Changelog – Klick auf „Neuerungen“ unten in der Seitenleiste'],

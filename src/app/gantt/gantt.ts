@@ -50,6 +50,13 @@ export class Gantt {
       H = HH + rows.length * RH;
     const W =
       X0 + days * DW + (show.person ? Math.max(...rows.map((r) => width(r.person))) : 0) + 24;
+    // Heute: Mitte der heutigen Spalte; im Werktage-Modus am Wochenende der Rand vor dem nächsten Werktag
+    const now = new Date(today + 'T00:00').getTime();
+    const ti = cal.findIndex((d) => d.getTime() >= now);
+    const todayX =
+      ti < 0 || ti >= days || (ti === 0 && cal[0].getTime() > now)
+        ? null
+        : X0 + ti * DW + (cal[ti].getTime() === now ? DW / 2 : 0);
     return {
       W,
       H,
@@ -61,6 +68,7 @@ export class Gantt {
       IND,
       xEnd: X0 + days * DW,
       person: show.person,
+      todayX,
       anyEarly: rows.some((r) => r.early),
       days: cal.slice(0, days).map((d, i) => ({
         x: X0 + i * DW,
@@ -73,6 +81,7 @@ export class Gantt {
             ? d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
             : '',
         week: i > 0 && d.getDay() === 1,
+        today: d.getTime() === now,
       })),
       rows: rows.map((r, k) => {
         const y = HH + k * RH,
