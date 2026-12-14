@@ -10,6 +10,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.24',
+    date: '2026-12-14',
+    changes: ['Intern: Code einheitlich formatiert'],
+  },
+  {
     version: '1.23',
     date: '2026-12-14',
     changes: [

@@ -161,7 +161,15 @@ export class Gantt {
         person: p.person,
         y: k * LH,
         cells: p.load.flatMap((n, i) =>
-          n ? [{ x: X0 + i * DW, n, tip: `${p.person}: ${n} ${n > 1 ? 'Pakete gleichzeitig' : 'Paket'}` }] : [],
+          n
+            ? [
+                {
+                  x: X0 + i * DW,
+                  n,
+                  tip: `${p.person}: ${n} ${n > 1 ? 'Pakete gleichzeitig' : 'Paket'}`,
+                },
+              ]
+            : [],
         ),
       })),
       rows: items,
