@@ -1,8 +1,8 @@
-import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { download, PlanStore, Show } from '../store';
+import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { download, PlanStore, Project, Show } from '../store';
 import { VERSION } from '../version';
 
-// Seitenleiste: Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen
+// Seitenleiste: Projekte, Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen
 @Component({
   selector: 'app-editor',
   templateUrl: './editor.html',
@@ -24,6 +24,30 @@ export class Editor {
     ['person', 'Verantwortliche'],
     ['crit', 'Kritischer Pfad'],
   ];
+
+  // ---------- Projekte ----------
+  readonly sorted = computed(() =>
+    [...this.store.projects()].sort((a, b) => b.updated - a.updated),
+  );
+  readonly fmt = (ms?: number) =>
+    ms ? new Date(ms).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+  newProject(dlg: HTMLDialogElement) {
+    const name = prompt('Name des neuen Projekts:', 'Neues Projekt')?.trim();
+    if (!name) return;
+    this.store.addProject(name);
+    dlg.close();
+  }
+
+  rename(p: Project) {
+    const name = prompt('Neuer Name:', p.name)?.trim();
+    if (name) this.store.rename(p.id, name);
+  }
+
+  remove(p: Project) {
+    if (confirm(`Projekt „${p.name}“ endgültig löschen? Das lässt sich nicht rückgängig machen.`))
+      this.store.remove(p.id);
+  }
 
   toggle(k: keyof Show, on: boolean) {
     this.store.show.update((s) => ({ ...s, [k]: on }));

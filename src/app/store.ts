@@ -1,4 +1,4 @@
-import { effect, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, Injectable, signal, untracked } from '@angular/core';
 import { editPlan, parse, PlanOp, SAMPLE, toData, toText } from './plan';
 import { decodeShare, encodeShare } from './share';
 
@@ -14,7 +14,10 @@ const load = (k: string) => {
 const save = (k: string, v: string) => {
   try {
     localStorage.setItem(k, v);
-  } catch {}
+    return true;
+  } catch {
+    return false; // z. B. Speicher voll
+  }
 };
 const loadShow = (): Partial<Show> => {
   try {
@@ -22,6 +25,38 @@ const loadShow = (): Partial<Show> => {
   } catch {
     return {};
   }
+};
+
+// Gespeichertes Projekt; Ansicht/Anzeige-Einstellungen gelten für alle Projekte
+export interface Project {
+  id: string;
+  name: string;
+  updated: number; // Änderungsdatum (ms)
+  text: string;
+  start: string;
+  workdays: boolean;
+}
+
+const loadProjects = (): Project[] => {
+  try {
+    const p = JSON.parse(load('psp-projects') ?? '[]');
+    return Array.isArray(p) ? p : [];
+  } catch {
+    return [];
+  }
+};
+
+// Vorschlag für den Projektnamen: Name des obersten Punkts
+const rootName = (text: string) => parse(text)[0]?.name || '';
+
+// Projektstart und Werktage aus JSON (alte Exporte: deutsche Schlüssel)
+const settings = (data: any) => {
+  const start = data.projectStart ?? data.projektstart,
+    workdays = data.workdaysOnly ?? data.nurWerktage;
+  return {
+    start: /^\d{4}-\d{2}-\d{2}$/.test(start) ? (start as string) : undefined,
+    workdays: typeof workdays === 'boolean' ? workdays : undefined,
+  };
 };
 
 export const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
@@ -67,7 +102,43 @@ export class PlanStore {
   readonly pin = signal(load('psp-pin') === 'true');
   readonly width = signal(+(load('psp-editor-width') ?? 340) || 340);
 
+  // ---------- Projekte ----------
+  // text/start/workdays sind die Arbeitskopie (psp-input usw., überlebt Neuladen auch ungespeichert);
+  // psp-projects hält die gespeicherten Stände.
+  // shortcut: zwei offene Tabs überschreiben sich die Projektliste, bei Bedarf "storage"-Event auswerten
+  readonly projects = signal<Project[]>(loadProjects());
+  readonly current = signal(load('psp-current') ?? '');
+  readonly autosave = signal(load('psp-autosave') !== 'false');
+  readonly project = computed(() => this.projects().find((p) => p.id === this.current()));
+  readonly dirty = computed(() => {
+    const p = this.project();
+    return (
+      !p || p.text !== this.text() || p.start !== this.start() || p.workdays !== this.workdays()
+    );
+  });
+
   constructor() {
+    // erster Start mit Projekten: bisherige Eingabe wird das erste Projekt
+    if (!this.project()) {
+      const t = this.text();
+      const p = this.record(rootName(t) || 'Mein Projekt', t, this.start(), this.workdays());
+      this.projects.update((ps) => [...ps, p]);
+      this.current.set(p.id);
+    }
+    let warned = false;
+    effect(() => {
+      if (!save('psp-projects', JSON.stringify(this.projects())) && !warned) {
+        warned = true;
+        alert(
+          'Speichern fehlgeschlagen – der Browser-Speicher ist voll. Bitte alte Projekte löschen oder als JSON exportieren.',
+        );
+      }
+      save('psp-current', this.current());
+      save('psp-autosave', String(this.autosave()));
+    });
+    effect(() => {
+      if (this.autosave() && this.dirty()) untracked(() => this.saveProject());
+    });
     effect(() => {
       save('psp-input', this.text());
       save('psp-start', this.start());
@@ -82,6 +153,78 @@ export class PlanStore {
       const t = this.text();
       untracked(() => this.track(t));
     });
+  }
+
+  private record(name: string, text: string, start: string, workdays: boolean): Project {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return { id, name, updated: Date.now(), text, start, workdays };
+  }
+
+  saveProject() {
+    const [id, text, start, workdays] = [
+      this.current(),
+      this.text(),
+      this.start(),
+      this.workdays(),
+    ];
+    this.projects.update((ps) =>
+      ps.map((p) => (p.id === id ? { ...p, text, start, workdays, updated: Date.now() } : p)),
+    );
+  }
+
+  // Ohne Auto-Speichern vor dem Wechsel fragen, ob die Änderungen bleiben sollen
+  private leave() {
+    const ask = `Änderungen an „${this.project()?.name}“ speichern?\n\nOK = speichern, Abbrechen = verwerfen`;
+    if (this.dirty() && (this.autosave() || confirm(ask))) this.saveProject();
+  }
+
+  // Projekt öffnen; jedes Projekt behält seinen eigenen Rückgängig-Verlauf.
+  // shortcut: Verlauf nur im Speicher (nach Neuladen leer), gespeichert sprengt er schnell die ~5 MB von localStorage
+  open(id: string, ask = true) {
+    const p = this.projects().find((x) => x.id === id);
+    if (!p || id === this.current()) return;
+    if (ask) this.leave();
+    this.histories.set(this.current(), { past: this.past, future: this.future });
+    ({ past: this.past, future: this.future } = this.histories.get(id) ?? { past: [], future: [] });
+    this.last = p.text; // der Wechsel selbst ist kein Rückgängig-Schritt
+    this.lastAt = 0;
+    this.stepBefore = this.stepAfter = this.restoring = false;
+    this.current.set(id);
+    this.text.set(p.text);
+    this.start.set(p.start);
+    this.workdays.set(p.workdays);
+    this.canUndo.set(this.past.length > 0);
+    this.canRedo.set(this.future.length > 0);
+  }
+
+  private histories = new Map<string, { past: string[]; future: string[] }>();
+
+  addProject(name: string, text = name, start = today, workdays = this.workdays()) {
+    const p = this.record(name, text, start, workdays);
+    this.projects.update((ps) => [...ps, p]);
+    this.open(p.id);
+  }
+
+  rename(id: string, name: string) {
+    this.projects.update((ps) => ps.map((p) => (p.id === id ? { ...p, name } : p)));
+  }
+
+  remove(id: string) {
+    if (id === this.current()) {
+      const rest = this.projects().filter((p) => p.id !== id);
+      const other = rest.sort((a, b) => b.updated - a.updated)[0];
+      if (other) this.open(other.id, false);
+      else this.addProject('Neues Projekt');
+    }
+    this.histories.delete(id);
+    this.projects.update((ps) => ps.filter((p) => p.id !== id));
+  }
+
+  // Plan aus einem Link als neues Projekt anlegen; wirft bei ungültigem Inhalt
+  importProject(data: any) {
+    const text = toText(data?.plan),
+      s = settings(data);
+    this.addProject(rootName(text) || 'Geteiltes Projekt', text, s.start, s.workdays ?? false);
   }
 
   // ---------- Rückgängig / Wiederholen (nur der Plan-Text) ----------
@@ -172,10 +315,9 @@ export class PlanStore {
     const cur = this.text();
     if (cur.trim() && cur !== SAMPLE && cur !== text && !confirm(question)) return false;
     this.text.set(text);
-    const start = data.projectStart ?? data.projektstart,
-      workdays = data.workdaysOnly ?? data.nurWerktage; // alte Exporte: deutsch
-    if (/^\d{4}-\d{2}-\d{2}$/.test(start)) this.start.set(start);
-    if (typeof workdays === 'boolean') this.workdays.set(workdays);
+    const { start, workdays } = settings(data);
+    if (start) this.start.set(start);
+    if (workdays != null) this.workdays.set(workdays);
     return true;
   }
 
@@ -183,16 +325,13 @@ export class PlanStore {
     return location.origin + location.pathname + '#plan=' + (await encodeShare(this.data()));
   }
 
-  // Beim Start: Plan aus einem geteilten Link übernehmen, danach den #-Teil wieder entfernen
+  // Beim Start: geteilten Link immer als neues Projekt öffnen, danach den #-Teil wieder entfernen
   async openSharedLink() {
     const code = location.hash.match(/^#plan=(.+)$/)?.[1];
     if (!code) return;
     history.replaceState(null, '', location.pathname + location.search);
     try {
-      this.applyData(
-        await decodeShare(code),
-        'Geteilten Plan öffnen? Deine aktuelle Eingabe wird dabei ersetzt.',
-      );
+      this.importProject(await decodeShare(code));
     } catch {
       alert('Der geteilte Link ist ungültig oder unvollständig.');
     }

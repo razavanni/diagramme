@@ -56,7 +56,8 @@
 <td valign="top">
 
 ### Sonst noch
-- **Strg+Z / Strg+Y** – Rückgängig und Wiederholen für alle Änderungen (Text, Plan, Gantt)
+- **Mehrere Projekte** mit Namen und Änderungsdatum, gespeichert im Browser – später am selben Rechner weiterarbeiten. **Automatisch speichern** ist an, abschaltbar (dann mit „Speichern“-Knopf)
+- **Strg+Z / Strg+Y** – Rückgängig und Wiederholen für alle Änderungen (Text, Plan, Gantt), getrennt je Projekt
 - Hell- und Dunkelmodus nach Systemeinstellung
 - Versionsnummer unten in der Seitenleiste; ist eine neue Version online, lädt die Seite von selbst neu (der Plan bleibt erhalten)
 - Keine Anmeldung, nichts wird hochgeladen – alles bleibt im eigenen Browser
@@ -75,7 +76,7 @@
 1. **[Seite öffnen](https://razavanni.github.io/diagramme/)** – ein Beispielprojekt ist schon eingetragen.
 2. **Links den Plan tippen** – eine Zeile pro Punkt, mit **Tab** eine Ebene tiefer.
 3. **Oben umschalten** zwischen Strukturplan und Gantt-Diagramm.
-4. **Als Bild speichern** und ins Dokument einfügen, per **Link teilen** an die Gruppe oder die Lehrkraft schicken – oder als JSON sichern, um später weiterzuarbeiten.
+4. **Als Bild speichern** und ins Dokument einfügen, per **Link teilen** an die Gruppe oder die Lehrkraft schicken – oder als JSON sichern. Oben in der Seitenleiste wechselst du zwischen deinen gespeicherten Projekten.
 
 ## Per Link teilen
 
@@ -84,7 +85,7 @@ Wer sie öffnet, bekommt den kompletten Plan inklusive Projektstart und Werktage
 
 > [!NOTE]
 > Der Plan steckt komprimiert im Link selbst (hinter dem `#`). Dieser Teil wird vom Browser nie an einen Server geschickt – es wird nichts hochgeladen oder gespeichert.
-> Hat der Empfänger schon einen eigenen Plan, fragt die Seite vorher, ob er ersetzt werden soll.
+> Ein geöffneter Link legt beim Empfänger immer ein **neues Projekt** an – seine eigenen Projekte bleiben unberührt.
 
 ## Eingabe
 

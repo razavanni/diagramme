@@ -10,6 +10,54 @@
   </a>
 </header>
 
+<!-- aktuelles Projekt; Klick öffnet die Projektliste -->
+<div class="flex items-center gap-1 rounded-lg border border-border p-1 text-sm">
+  <button class="min-w-0 flex-1 cursor-pointer rounded-md px-2 py-1 text-left transition hover:bg-canvas" title="Projekte öffnen, anlegen, umbenennen, löschen" (click)="projDlg.showModal()">
+    <span class="block truncate font-medium">{{ store.project()?.name }}</span>
+    <span class="block text-xs" [class]="store.dirty() ? 'text-warn' : 'text-muted'">{{ store.dirty() ? 'Nicht gespeichert' : 'Gespeichert ' + fmt(store.project()?.updated) }}</span>
+  </button>
+  @if (store.dirty()) {
+    <button class="cursor-pointer rounded-md bg-accent px-2.5 py-1.5 text-xs font-medium text-on-accent transition hover:opacity-90" (click)="store.saveProject()">Speichern</button>
+  }
+  <button class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted transition hover:bg-canvas hover:text-fg" title="Projekte" aria-label="Projekte verwalten" (click)="projDlg.showModal()">
+    <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.6]" aria-hidden="true"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+
+<dialog #projDlg class="m-auto w-[min(420px,92vw)] rounded-xl border border-border bg-panel p-0 text-fg shadow-xl backdrop:bg-black/40">
+  <div class="flex flex-col gap-3 p-5 text-sm">
+    <h2 class="text-base font-semibold">Projekte</h2>
+    <p class="-mt-2 text-xs text-muted">Nur in diesem Browser gespeichert. Zum Weitergeben „Link teilen“ oder „JSON exportieren“.</p>
+    <ul class="flex max-h-[50vh] flex-col gap-1 overflow-auto">
+      @for (p of sorted(); track p.id) {
+        <li class="flex items-center gap-1 rounded-lg border" [class]="p.id === store.current() ? 'border-accent bg-accent/10' : 'border-border'">
+          <button class="min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-canvas" [attr.aria-current]="p.id === store.current()" (click)="store.open(p.id); projDlg.close()">
+            <span class="block truncate font-medium">{{ p.name }}</span>
+            <span class="block text-xs text-muted">geändert {{ fmt(p.updated) }}</span>
+          </button>
+          <button class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted hover:bg-canvas hover:text-fg" title="Umbenennen" [attr.aria-label]="'„' + p.name + '“ umbenennen'" (click)="rename(p)">
+            <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.6]" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted hover:bg-canvas hover:text-crit" title="Löschen" [attr.aria-label]="'„' + p.name + '“ löschen'" (click)="remove(p)">
+            <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.6]" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </li>
+      }
+    </ul>
+    <button class="cursor-pointer rounded-lg bg-accent px-3 py-2 font-medium text-on-accent shadow-sm transition hover:opacity-90" (click)="newProject(projDlg)">+ Neues Projekt</button>
+    <label class="flex cursor-pointer items-center justify-between gap-3">
+      <span>
+        <span class="font-medium">Automatisch speichern</span><br>
+        <span class="text-xs text-muted">Jede Änderung sofort ins Projekt übernehmen</span>
+      </span>
+      <input type="checkbox" role="switch" class="peer sr-only" [checked]="store.autosave()" (change)="store.autosave.set($any($event.target).checked)">
+      <span class="relative h-5 w-9 shrink-0 rounded-full bg-box transition peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40
+        after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"></span>
+    </label>
+    <button class="cursor-pointer self-end rounded-lg px-3 py-2 text-muted hover:bg-canvas" (click)="projDlg.close()">Schließen</button>
+  </div>
+</dialog>
+
 <div class="grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1 text-sm">
   @for (v of [['psp', 'Strukturplan'], ['gantt', 'Gantt-Diagramm']]; track v[0]) {
     <button class="cursor-pointer rounded-md px-3 py-1.5 font-medium transition"
@@ -93,6 +141,7 @@
   <div class="space-y-1.5 px-3 pb-3">
     <p>Eine Zeile = ein Punkt. <b>Tab</b> = eine Ebene tiefer, <b>Shift+Tab</b> = höher (auch für markierte Zeilen). <b>Strg+Z</b> = rückgängig, <b>Strg+Y</b> = wiederholen – gilt für alle Änderungen, auch im Plan und im Gantt.</p>
     <p>Gantt: In Zeilen ohne Dauer erscheint beim Darüberfahren ein <b>+</b> – Klick legt dort einen 1-Tages-Balken an. Verantwortliche neben den Balken lassen sich per Klick ändern. „Kopf &amp; Vorgänge fixieren“ hält beim Scrollen Datumszeile und linke Spalten fest.</p>
+    <p>Projekte: oben in der Seitenleiste wechseln, neu anlegen, umbenennen, löschen. Gespeichert wird nur in diesem Browser – automatisch oder per „Speichern“. Ein geöffneter Teilen-Link wird immer ein neues Projekt.</p>
     <p><b>&gt;</b> am Zeilenanfang = Arbeitspaket (wird untereinander gezeichnet): <code>&gt; Paket A</code></p>
     <p>Weitere Angaben optional mit <b>|</b> trennen, Reihenfolge egal:</p>
     <ul class="list-disc space-y-1 pl-4">

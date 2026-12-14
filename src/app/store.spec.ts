@@ -51,3 +51,64 @@ describe('PlanStore: Rückgängig/Wiederholen', () => {
     expect(store.text()).toBe('P\n\tY');
   });
 });
+
+describe('PlanStore: Projekte', () => {
+  let store: PlanStore;
+  const set = (t: string) => {
+    store.text.set(t);
+    TestBed.tick();
+  };
+  const saved = () => JSON.parse(localStorage.getItem('psp-projects')!);
+
+  beforeEach(() => localStorage.clear());
+
+  it('übernimmt die bisherige Eingabe als erstes Projekt', () => {
+    localStorage.setItem('psp-input', 'Altes Projekt\n\tA');
+    store = TestBed.inject(PlanStore);
+    TestBed.tick();
+    expect(store.projects().map((p) => p.name)).toEqual(['Altes Projekt']);
+    expect(saved()[0].text).toBe('Altes Projekt\n\tA');
+    expect(localStorage.getItem('psp-input')).toBe('Altes Projekt\n\tA'); // alter Schlüssel bleibt
+  });
+
+  it('trennt Text und Rückgängig-Verlauf je Projekt', () => {
+    store = TestBed.inject(PlanStore);
+    set('Eins');
+    const first = store.current();
+    store.addProject('Zwei');
+    TestBed.tick();
+    expect(store.text()).toBe('Zwei');
+    expect(store.canUndo()).toBe(false); // neuer Verlauf
+    set('Zwei geändert');
+    store.open(first);
+    TestBed.tick();
+    expect(store.text()).toBe('Eins');
+    store.undo(); // Verlauf von Projekt 1, nicht von Projekt 2
+    TestBed.tick();
+    expect(store.text()).not.toContain('Zwei');
+    expect(saved().find((p: any) => p.name === 'Zwei').text).toBe('Zwei geändert');
+  });
+
+  it('legt beim Öffnen eines Links immer ein neues Projekt an', () => {
+    store = TestBed.inject(PlanStore);
+    set('Mein Plan');
+    store.importProject({ projectStart: '2026-01-05', plan: [{ name: 'Geteilt' }] });
+    TestBed.tick();
+    expect(store.projects().map((p) => p.name)).toEqual(['Projektleitung', 'Geteilt']); // 1. = Beispielplan
+    expect(store.text()).toBe('Geteilt');
+    expect(store.start()).toBe('2026-01-05');
+    expect(saved()[0].text).toBe('Mein Plan');
+  });
+
+  it('speichert ohne Auto-Speichern erst auf Knopfdruck', () => {
+    store = TestBed.inject(PlanStore);
+    store.autosave.set(false);
+    set('Entwurf');
+    expect(store.dirty()).toBe(true);
+    expect(saved()[0].text).not.toBe('Entwurf');
+    store.saveProject();
+    TestBed.tick();
+    expect(saved()[0].text).toBe('Entwurf');
+    expect(store.dirty()).toBe(false);
+  });
+});
