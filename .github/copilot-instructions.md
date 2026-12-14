@@ -1,8 +1,8 @@
-# PSP-Generator – Anweisungen für KI-Assistenten
+# Planwerk – Anweisungen für KI-Assistenten
 
 > Gleicher Inhalt wie `CLAUDE.md` im Hauptordner. Wer eine der beiden Dateien ändert, ändert die andere mit.
 
-Web-App, die aus einfachem Text einen **Projektstrukturplan (PSP)** und ein **Gantt-Diagramm** erzeugt.
+Web-App **Planwerk** (das GitHub-Repo heißt weiter `diagramme` – nicht umbenennen, sonst ändert sich die Pages-Adresse), die aus einfachem Text einen **Projektstrukturplan (PSP)** und ein **Gantt-Diagramm** erzeugt.
 Schulprojekt, läuft komplett im Browser (kein Backend), veröffentlicht auf https://razavanni.github.io/diagramme/.
 
 ## Kommunikation
@@ -39,6 +39,7 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 | `src/app/psp/` | Strukturplan: Klick-Bearbeitung, Drag & Drop, Hover-Knöpfe (+ / Stift) |
 | `src/app/node-dialog/` | Dialog zum Anlegen, Bearbeiten, Löschen eines Punkts |
 | `src/app/gantt/` | Gantt-Diagramm (SVG im Template), Balken ziehen, + in leeren Zeilen, Verantwortliche per Klick ändern; vier SVGs (Ecke, Datumszeile, Vorgänge, Fläche) mit gleichen Koordinaten und eigener `viewBox`, damit Kopf und linke Spalten per `sticky` fixierbar sind (`store.pin`) |
+| `public/favicon.svg` | Logo (Projektkasten + Gantt-Balken), hell/dunkel per `prefers-color-scheme`; in der Seitenleiste als Inline-SVG mit Theme-Farben – beide gleich halten |
 | `src/styles.css` | Nur Tailwind-Import, Farbthema (`@theme`, hell/dunkel) und Scrollbars |
 
 **Der Plan-Text (`store.text`) ist die einzige Quelle der Wahrheit.** Jede Änderung – auch aus PSP oder Gantt – wird als

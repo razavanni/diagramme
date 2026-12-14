@@ -1,8 +1,10 @@
 <div align="center">
 
-# PSP-Generator
+<img src="public/favicon.svg" alt="" width="88">
 
-**Projektstrukturplan und Gantt-Diagramm aus einfachem Text – direkt im Browser.**
+# Planwerk
+
+**Projekte planen: Strukturplan und Gantt-Diagramm aus einfachem Text – mehrere Projekte, direkt im Browser.**
 
 [![Online öffnen](https://img.shields.io/badge/Online_%C3%B6ffnen-razavanni.github.io%2Fdiagramme-5b6cf0?style=for-the-badge)](https://razavanni.github.io/diagramme/)
 
@@ -166,7 +168,7 @@ Angular 21 · Tailwind CSS 4 · Vitest
 npm install
 npm start        # Entwicklungsserver auf http://localhost:4200
 npm test         # Unit-Tests
-npm run build    # Build nach dist/diagramme/browser
+npm run build    # Build nach dist/planwerk/browser
 ```
 
 | Datei | Inhalt |

@@ -32,10 +32,10 @@ jobs:
       - run: |
           VERSION="1.${{ github.run_number }}"
           npx ng build --base-href "/${{ github.event.repository.name }}/" --define "APP_VERSION='$VERSION'"
-          echo "{\"version\":\"$VERSION\"}" > dist/diagramme/browser/version.json
+          echo "{\"version\":\"$VERSION\"}" > dist/planwerk/browser/version.json
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist/diagramme/browser
+          path: dist/planwerk/browser
 
   # eigener Job wie in GitHubs Vorlage: deploy-pages findet das Artefakt im selben Job nicht zuverlässig
   deploy:

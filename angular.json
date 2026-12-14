@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "diagramme": {
+    "planwerk": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "diagramme:build:production"
+              "buildTarget": "planwerk:build:production"
             },
             "development": {
-              "buildTarget": "diagramme:build:development"
+              "buildTarget": "planwerk:build:development"
             }
           },
           "defaultConfiguration": "development"
