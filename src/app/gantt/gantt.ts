@@ -6,7 +6,7 @@ import { editKey, PlanStore, today } from '../store';
 const fmt = (d: Date) =>
   d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-// Gantt-Diagramm mit kritischem Pfad; Balken ziehen = verschieben, rechter Rand = Dauer
+// Gantt-Diagramm mit kritischem Pfad; Balken ziehen = verschieben, Ränder = Dauer
 @Component({
   selector: 'app-gantt',
   imports: [NgTemplateOutlet],
@@ -124,9 +124,9 @@ export class Gantt {
   }
 
   // Balken ziehen: "move" setzt "ab Tag N" – überallhin, auch vor Vorgänger (entfernt es, wenn der
-  // Balken genau auf seinem Platz laut Abhängigkeiten landet), "size" ändert die Dauer. Der Text wird bei
+  // Balken genau auf seinem Platz laut Abhängigkeiten landet), "size"/"left" ändern die Dauer am rechten/linken Rand. Der Text wird bei
   // jedem Spaltenwechsel neu geschrieben, dadurch rücken abhängige Pakete und der kritische Pfad live mit.
-  dragBar(e: PointerEvent, r: PlanNode, mode: 'move' | 'size', DW: number) {
+  dragBar(e: PointerEvent, r: PlanNode, mode: 'move' | 'size' | 'left', DW: number) {
     if (e.button !== 0 || !r.sched) return;
     e.preventDefault();
     const text = this.store.text,
@@ -136,16 +136,15 @@ export class Gantt {
       d = r.dur ?? 0,
       base = r.base ?? 0;
     this.store.checkpoint(); // ganzer Zieh-Vorgang = ein Schritt für Strg+Z
-    document.documentElement.style.cursor = mode === 'size' ? 'ew-resize' : 'grabbing';
+    document.documentElement.style.cursor = mode !== 'move' ? 'ew-resize' : 'grabbing';
     const move = (ev: PointerEvent) => {
       const du = Math.round((ev.clientX - x0) / DW);
       if (!du) return text.set(text0); // nur Klick: Text nicht umformatieren
-      const start = Math.max(0, s + du);
-      text.set(
-        mode === 'size'
-          ? editLine(text0, r.line, 'dur', Math.max(1, d + du))
-          : editLine(text0, r.line, 'min', start === base ? null : start),
-      );
+      if (mode === 'size') return text.set(editLine(text0, r.line, 'dur', Math.max(1, d + du)));
+      // links: Ende bleibt stehen, mindestens 1 Tag Dauer
+      const start = Math.max(0, mode === 'left' ? Math.min(s + du, s + d - 1) : s + du);
+      const t = editLine(text0, r.line, 'min', start === base ? null : start);
+      text.set(mode === 'left' ? editLine(t, r.line, 'dur', d - (start - s)) : t);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener(

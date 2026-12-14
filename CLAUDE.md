@@ -39,7 +39,7 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 | `src/app/psp/` | Strukturplan: Klick-Bearbeitung, Drag & Drop, Hover-Knöpfe (+ / Stift) |
 | `src/app/node-dialog/` | Dialog zum Anlegen, Bearbeiten, Löschen eines Punkts |
 | `src/app/gantt/` | Gantt-Diagramm (SVG im Template), Balken ziehen, + in leeren Zeilen, Verantwortliche per Klick ändern; vier SVGs (Ecke, Datumszeile, Vorgänge, Fläche) mit gleichen Koordinaten und eigener `viewBox`, damit Kopf und linke Spalten per `sticky` fixierbar sind (`store.pin`) |
-| `src/styles.css` | Nur Tailwind-Import und Farbthema (`@theme`, hell/dunkel) |
+| `src/styles.css` | Nur Tailwind-Import, Farbthema (`@theme`, hell/dunkel) und Scrollbars |
 
 **Der Plan-Text (`store.text`) ist die einzige Quelle der Wahrheit.** Jede Änderung – auch aus PSP oder Gantt – wird als
 neuer Text geschrieben; alles andere wird daraus berechnet (`computed`). Neue Logik gehört nach `plan.ts`, nicht in Komponenten.
