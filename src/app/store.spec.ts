@@ -133,3 +133,20 @@ describe('PlanStore: Projekte', () => {
     expect(saved()[0].text).toBe('Entwurf'); // vorher gespeichert
   });
 });
+
+describe('PlanStore: Auswahl verknüpfen', () => {
+  it('hält höchstens zwei Punkte, verknüpft den zweiten nach dem ersten und leert die Auswahl', () => {
+    localStorage.clear();
+    const store = TestBed.inject(PlanStore);
+    store.text.set('P\n\tA | 1d\n\tB | 1d');
+    TestBed.tick();
+    store.toggleSel('1');
+    store.toggleSel('1.1');
+    store.toggleSel('1.2');
+    expect(store.sel()).toEqual(['1.1', '1.2']);
+    store.link('AA');
+    TestBed.tick();
+    expect(store.text()).toBe('P\n\tA | 1d\n\tB | 1d | nach 1.1 AA');
+    expect(store.sel()).toEqual([]);
+  });
+});

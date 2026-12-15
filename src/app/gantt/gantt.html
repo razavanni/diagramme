@@ -12,7 +12,7 @@
         <span class="flex items-center gap-1.5"><span class="size-2.5 rotate-45 bg-fg"></span> Meilenstein</span>
         @if (g.todayX != null) { <span class="flex items-center gap-1.5"><span class="h-3 border-l-2 border-dashed border-accent"></span> Heute</span> }
         @if (g.anyEarly) { <span class="flex items-center gap-1.5"><span class="h-2.5 w-5 rounded-sm border-2 border-warn bg-bar"></span> vor Vorgänger gelegt</span> }
-        <span class="ml-auto">Balken ziehen = verschieben, Rand ziehen = Dauer ändern · Dauern in {{ store.workdays() ? 'Werktagen (Mo–Fr)' : 'Kalendertagen' }}</span>
+        <span class="ml-auto">Balken ziehen = verschieben, Rand ziehen = Dauer ändern, Strg+Klick = zum Verknüpfen auswählen · Dauern in {{ store.workdays() ? 'Werktagen (Mo–Fr)' : 'Kalendertagen' }}</span>
       </div>
 
       <!-- Vier SVGs mit denselben Koordinaten, jeweils per viewBox auf ihren Ausschnitt begrenzt:
@@ -35,9 +35,16 @@
 
         <svg [class]="pin ? 'sticky left-0 z-20 bg-bg' : ''" [attr.width]="g.X0" [attr.height]="g.H! - g.HH! + 1" [attr.viewBox]="'0 ' + g.HH + ' ' + g.X0 + ' ' + (g.H! - g.HH! + 1)">
           <ng-container *ngTemplateOutlet="bg; context: { $implicit: g }" />
+          @let sel = store.sel();
           @for (row of g.rows; track row.r.code) {
+            @if (sel.includes(row.r.code!)) { <rect class="no-export fill-accent/15" x="0" [attr.y]="row.y" [attr.width]="g.X0" [attr.height]="g.RH" /> }
+            @if (row.r.color) { <rect [style.fill]="row.r.color" x="0" [attr.y]="row.y + 6" width="3" [attr.height]="g.RH! - 12" rx="1.5" /> }
             <text class="fill-muted text-[12px]" x="8" [attr.y]="row.m" dominant-baseline="central">{{ row.r.code }}</text>
             <text class="fill-fg" [class.font-semibold]="row.r.children.length" [attr.x]="g.codeW! + row.r.depth! * g.IND!" [attr.y]="row.m" dominant-baseline="central">{{ row.r.name }}</text>
+            <!-- Klick auf den Vorgang = zum Verknüpfen auswählen -->
+            <rect class="cursor-pointer fill-transparent outline-none focus-visible:stroke-accent" x="0" [attr.y]="row.y" [attr.width]="g.X0" [attr.height]="g.RH"
+              role="button" tabindex="0" [attr.aria-pressed]="sel.includes(row.r.code!)" [attr.aria-label]="'Zum Verknüpfen auswählen: ' + row.r.code + ' ' + row.r.name"
+              (click)="store.toggleSel(row.r.code!)" (keydown.enter)="store.toggleSel(row.r.code!)" (keydown.space)="$event.preventDefault(); store.toggleSel(row.r.code!)"><title>Klicken = zum Verknüpfen auswählen</title></rect>
           }
         </svg>
 
@@ -53,18 +60,18 @@
           @for (row of g.rows; track row.r.code) {
             @switch (row.kind) {
               @case ('ms') {
-                <polygon class="cursor-grab touch-none" [class]="(row.crit ? 'fill-crit' : 'fill-fg') + (row.early ? ' stroke-warn stroke-2' : '')" [attr.points]="row.msPoints"
+                <polygon class="cursor-grab touch-none" [class]="(row.crit ? 'fill-crit' : 'fill-fg') + row.stroke" [style.fill]="row.r.color" [attr.points]="row.msPoints"
                   (pointerdown)="dragBar($event, row.r, 'move', g.DW!)"><title>{{ row.tip }}</title></polygon>
               }
               @case ('sum') {
-                <path class="fill-fg" [attr.d]="row.sumPath"><title>{{ row.tip }}</title></path>
+                <path class="cursor-pointer fill-fg" [style.fill]="row.r.color" [attr.d]="row.sumPath" (pointerdown)="pick($event, row.r)"><title>{{ row.tip }}</title></path>
               }
               @case ('bar') {
-                <rect class="cursor-grab touch-none" [class]="(row.crit ? 'fill-crit' : 'fill-bar') + (row.early ? ' stroke-warn stroke-2' : '')" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.x2 - row.x1 - 4" height="16" rx="4"
+                <rect class="cursor-grab touch-none" [class]="(row.crit ? 'fill-crit' : 'fill-bar') + row.stroke" [style.fill]="row.r.color" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.x2 - row.x1 - 4" height="16" rx="4"
                   [attr.fill-opacity]="row.pr != null ? 0.4 : null" (pointerdown)="dragBar($event, row.r, 'move', g.DW!)"><title>{{ row.tip }}</title></rect>
                 @if (row.pr != null) {
                   <!-- Fortschritt: erledigter Teil kräftig, Rest blass; Zahl im Balken, wenn Platz ist -->
-                  <rect class="pointer-events-none" [class]="row.crit ? 'fill-crit' : 'fill-bar'" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.prW" height="16" rx="4" />
+                  <rect class="pointer-events-none" [class]="row.crit ? 'fill-crit' : 'fill-bar'" [style.fill]="row.r.color" [attr.x]="row.x1 + 2" [attr.y]="row.m - 8" [attr.width]="row.prW" height="16" rx="4" />
                   @if (row.x2 - row.x1 >= 40) {
                     <text class="pointer-events-none fill-fg text-[10px] font-semibold" [attr.x]="(row.x1 + row.x2) / 2" [attr.y]="row.m" text-anchor="middle" dominant-baseline="central">{{ row.pr }} %</text>
                   }

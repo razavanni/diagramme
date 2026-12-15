@@ -31,6 +31,8 @@
 - Arbeitspakete werden platzsparend untereinander gezeichnet
 - **Direkt im Plan bearbeiten:** Text anklicken und ändern, mit **+** neue Unterpunkte anlegen, Kästen per Drag & Drop verschieben – Verweise wie `nach 1.2` werden automatisch angepasst
 - Ein neu eingetragener **Verantwortlicher** gilt auch für die direkten Unterpunkte, die noch keinen haben
+- **Eigene Farbe** je Kasten bzw. Balken (`| #e11d48` oder im Dialog)
+- **Verknüpfen per Klick:** Strg+Klick auf zwei Kästen (oder Balken im Gantt), Beziehung wählen – fertig ist `nach 1.1`
 
 </td>
 <td width="50%" valign="top">
@@ -114,6 +116,7 @@ Projektleitung | Toni Teilzeit
 | Beziehung | `\| nach 1.1 EE` | `EE` gleich enden · `AA` gleich anfangen · `AE` enden, wenn der Vorgänger anfängt |
 | Fester Start | `\| ab Tag 5` | startet genau an Tag 5 – entsteht auch beim Verschieben im Gantt |
 | Fortschritt | `\| 50%` | erledigter Anteil, im Gantt als gefüllter Balken; Oberpunkte rechnen nach Dauer gewichtet mit |
+| Farbe | `\| #e11d48` | eigene Farbe für Kasten und Balken (mit eigener Farbe zeigt ein roter Rand den kritischen Pfad) |
 
 > [!TIP]
 > **Beispiel `EE`:** A dauert 3 Tage, B 2 Tage mit `nach 1.1 EE` → B startet an Tag 2, beide sind an Tag 3 fertig.
@@ -156,6 +159,7 @@ Der **kritische Pfad** sind alle Pakete, bei denen jede Verzögerung das Projekt
 | `duration` | `number` | Dauer in Tagen |
 | `startDay` | `number` | fester Start (`ab Tag`) |
 | `progress` | `number` | Fortschritt in Prozent, 0–100 (`50%`) |
+| `color` | `string` | eigene Farbe, `"#rrggbb"` |
 | `after` | `string[]` | Vorgänger, z. B. `"1.1 EE"` |
 | `children` | `array` | Unterpunkte |
 
@@ -180,7 +184,7 @@ npm run build    # Build nach dist/planwerk/browser
 | [`src/app/share.ts`](src/app/share.ts) | Plan ↔ Teilen-Link (komprimiert, base64url) |
 | [`src/app/store.ts`](src/app/store.ts) | `PlanStore`: gemeinsamer Zustand aller Komponenten, Projekte, Speichern im Browser, Import, Teilen |
 | [`src/app/changelog.ts`](src/app/changelog.ts) | Änderungen je Version (Dialog „Neuerungen“) |
-| [`src/app/app.ts`](src/app/app.ts) | Layout: Seitenleiste, Trennleiste, Zeichenfläche, PNG-Export |
+| [`src/app/app.ts`](src/app/app.ts) | Layout: Seitenleiste, Trennleiste, Zeichenfläche, Leiste zum Verknüpfen, PNG-Export |
 | [`src/app/editor/`](src/app/editor) | Seitenleiste: Ansicht, Einstellungen, Texteingabe, Hilfe, Export/Import/Teilen |
 | [`src/app/psp/`](src/app/psp) | Projektstrukturplan inkl. Bearbeiten und Drag & Drop |
 | [`src/app/node-dialog/`](src/app/node-dialog) | Dialog zum Anlegen, Bearbeiten und Löschen eines Punkts |

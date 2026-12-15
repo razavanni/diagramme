@@ -10,6 +10,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.25',
+    date: '2026-12-15',
+    changes: [
+      'Zwei Punkte per Strg+Klick auswählen und verknüpfen – Beziehung (nach Ende, gleich anfangen, gleich enden …) wählbar',
+      'Eigene Farbe je Kasten bzw. Balken: im Dialog (Stift) oder mit „| #e11d48“ im Text',
+    ],
+  },
+  {
     version: '1.24',
     date: '2026-12-14',
     changes: ['Intern: Code einheitlich formatiert'],

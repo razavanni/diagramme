@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { parse, PlanNode } from '../plan';
+import { ink, parse, PlanNode } from '../plan';
 import { editKey, PlanStore } from '../store';
 import { NodeDialog } from '../node-dialog/node-dialog';
 
@@ -54,6 +54,14 @@ export class Psp {
   }
 
   readonly inlineKey = editKey;
+  readonly ink = ink;
+
+  // Strg/Umschalt+Klick = zum Verknüpfen auswählen (statt Text bearbeiten)
+  pick(e: MouseEvent, code: string) {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey) || (e.target as HTMLElement).closest('button')) return;
+    e.preventDefault(); // kein Fokus im Text
+    this.store.toggleSel(code);
+  }
 
   // Kasten ziehen: Rand (25 %) = davor/dahinter einsortieren, Mitte = als Unterpunkt
   dragStart(e: DragEvent, code: string) {

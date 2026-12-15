@@ -8,7 +8,7 @@ Schulprojekt, läuft komplett im Browser (kein Backend), veröffentlicht auf htt
 ## Kommunikation
 
 - Mit dem Nutzer **auf Deutsch** sprechen. Oberfläche, Fehlermeldungen, Code-Kommentare und Commit-Nachrichten sind deutsch.
-- Ausnahme: **JSON-Schlüssel sind englisch** (`projectStart`, `workdaysOnly`, `plan`, `name`, `person`, `package`, `duration`, `startDay`, `progress`, `after`, `children`).
+- Ausnahme: **JSON-Schlüssel sind englisch** (`projectStart`, `workdaysOnly`, `plan`, `name`, `person`, `package`, `duration`, `startDay`, `progress`, `color`, `after`, `children`).
 - **Nicht ungefragt committen oder pushen.** Nach einer Änderung fragen; der Nutzer antwortet meist mit „Commit + Push“.
   Vor jedem Commit die Tests laufen lassen. Ein Push auf `main` veröffentlicht automatisch.
 - Der Nutzer committet manchmal selbst zwischendurch – vor dem Commit `git status`/`git log` ansehen.
@@ -30,12 +30,12 @@ Angular 21 (standalone Components, Signals, kein NgModule, **kein Router**), Tai
 
 | Datei | Aufgabe |
 |---|---|
-| `src/app/plan.ts` | **Reine Logik ohne Angular**: `parse` (Text → Baum), `flatten` (PSP-Codes), `schedule` (Termine, Beziehungen, kritischer Pfad), `calendar` (Kalender-/Werktage), `editLine` (ein Feld in einer Zeile ändern), `addBar`, `editPlan` (Ändern/Anlegen/Löschen/Verschieben mit Umschreiben der Verweise), `TEMPLATES` (Vorlagen für neue Projekte), `progress` (Fortschritt), `workload` (Auslastung je Person), `toData`/`toText` (JSON) |
+| `src/app/plan.ts` | **Reine Logik ohne Angular**: `parse` (Text → Baum), `flatten` (PSP-Codes), `schedule` (Termine, Beziehungen, kritischer Pfad), `calendar` (Kalender-/Werktage), `editLine` (ein Feld in einer Zeile ändern), `addBar`, `editPlan` (Ändern/Anlegen/Löschen/Verschieben/Verknüpfen mit Umschreiben der Verweise), `TEMPLATES` (Vorlagen für neue Projekte), `progress` (Fortschritt), `workload` (Auslastung je Person), `ink` (Schrift auf eigener Farbe), `toData`/`toText` (JSON) |
 | `src/app/share.ts` | Plan ↔ Teilen-Link (JSON → deflate-raw → base64url im `#plan=`-Teil) |
 | `src/app/store.ts` | `PlanStore` (root-Service): alle Signals (`text`, `start`, `view`, `orient`, `show`, `workdays`, `width`), Speichern in localStorage, Projekte (`projects`, `open`, `addProject`, Auto-Speichern), Undo/Redo-Verlauf je Projekt, `edit()`, `applyData()` (JSON-Import), `importProject()` (Link → neues Projekt), Teilen |
 | `src/app/changelog.ts` | `CHANGELOG`: Änderungen je Version, im Dialog „Neuerungen“ der Seitenleiste |
 | `src/app/version.ts` | `VERSION` (per `--define APP_VERSION` beim Build, lokal `dev`) und `watchForUpdates()` |
-| `src/app/app.ts` | Nur Layout: Seitenleiste, Trennleiste, Zeichenfläche, PNG-Export, Strg+Z/Strg+Y |
+| `src/app/app.ts` | Nur Layout: Seitenleiste, Trennleiste, Zeichenfläche, Leiste zum Verknüpfen (`store.sel`), PNG-Export, Strg+Z/Strg+Y |
 | `src/app/editor/` | Seitenleiste: Ansicht, Einstellungen, Textfeld, Hilfe, Export/Import/Teilen, Versionsanzeige |
 | `src/app/psp/` | Strukturplan: Klick-Bearbeitung, Drag & Drop, Hover-Knöpfe (+ / Stift) |
 | `src/app/ask/` | `Ask`-Dienst (`confirm`, `prompt`, `info`, `open` mit eigenen Knöpfen) + `AskDialog` in `app.html` – **statt `alert`/`confirm`/`prompt` des Browsers** |
@@ -63,6 +63,7 @@ Projektleitung | Toni Teilzeit
 - `>` am Anfang = Arbeitspaket (wird im PSP untereinander gezeichnet)
 - `5d` = Dauer (Tage bzw. Werktage), `0d` = Meilenstein; ohne Dauer und ohne Kinder = noch kein Balken
 - `nach 1.1, 1.2 EE` = Vorgänger per PSP-Code; Beziehung `EA` (Standard), `AA`, `EE`, `AE` – 1. Buchstabe Vorgänger, 2. Nachfolger
+- `#e11d48` = eigene Farbe (`color`)
 - `50%` = Fortschritt (`done`; Oberpunkte über `progress()` nach Dauer gewichtet)
 - `ab Tag 5` = **fester Start** (gilt auch vor einem Vorgänger, dann `early` = orange umrandet)
 - jeder andere Text = Verantwortlicher

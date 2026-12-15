@@ -1,4 +1,4 @@
-import { calendar, NOBODY, workload, addBar, editLine, editPlan, flatten, parse, SAMPLE, progress, schedule, TEMPLATES, toData, toText } from './plan';
+import { calendar, NOBODY, workload, addBar, editLine, editPlan, flatten, ink, parse, SAMPLE, progress, schedule, TEMPLATES, toData, toText } from './plan';
 
 const days = (start: string, n: number, workdays: boolean) =>
   calendar(new Date(start + 'T00:00'), n, workdays).map((d) => d.getDate());
@@ -222,5 +222,36 @@ describe('workload', () => {
       { person: 'Ben', load: [0, 0, 0, 1] },
       { person: NOBODY, load: [1, 0, 0, 0] },
     ]);
+  });
+});
+
+describe('editPlan: verknüpfen', () => {
+  const T = 'P\n\tA | 1d\n\tB | 2d\n\tC | 1d | nach 1.1';
+  it('hängt den Vorgänger an und ersetzt einen Verweis auf denselben Punkt', () => {
+    expect(editPlan(T, { kind: 'link', code: '1.2', from: '1.1', rel: 'EA' })).toBe(
+      'P\n\tA | 1d\n\tB | 2d | nach 1.1\n\tC | 1d | nach 1.1',
+    );
+    expect(editPlan(T, { kind: 'link', code: '1.3', from: '1.1', rel: 'EE' })).toBe(
+      'P\n\tA | 1d\n\tB | 2d\n\tC | 1d | nach 1.1 EE',
+    );
+  });
+  it('lehnt sich selbst, Zirkelbezüge und Ober-/Unterpunkt ab', () => {
+    expect(() => editPlan(T, { kind: 'link', code: '1.1', from: '1.1', rel: 'EA' })).toThrow('sich selbst');
+    expect(() => editPlan(T, { kind: 'link', code: '1.1', from: '1.3', rel: 'EA' })).toThrow('Zirkulär');
+    expect(() => editPlan(T, { kind: 'link', code: '1.1', from: '1', rel: 'EA' })).toThrow('Zirkulär');
+  });
+});
+
+describe('Farbe', () => {
+  it('liest "#rrggbb", schreibt sie in JSON und zurück', () => {
+    const [n] = parse('A | #E11D48 | Karl');
+    expect(n.color).toBe('#e11d48');
+    expect(n.person).toBe('Karl');
+    expect(toText([toData(n)])).toBe('A | Karl | #e11d48');
+    expect(() => toText([{ name: 'A', color: 'rot' }])).toThrow('color');
+  });
+  it('wählt lesbare Schrift', () => {
+    expect(ink('#ffffff')).toBe('text-black');
+    expect(ink('#1f2328')).toBe('text-white');
   });
 });

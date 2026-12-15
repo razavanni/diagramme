@@ -11,22 +11,27 @@
 <!-- Text anklicken = direkt ändern, Kasten ziehen = verschieben, + / Stift beim Darüberfahren -->
 <ng-template #box let-it let-vert="vert" let-wide="wide" let-axis="axis">
   <div class="group relative max-w-[200px] min-w-[120px] rounded-lg border wrap-break-word transition-shadow"
-    [class]="(it.level === 0 ? 'border-accent bg-accent text-on-accent' : 'border-box bg-bg') +
+    [class]="(it.n.color ? ink(it.n.color) : it.level === 0 ? 'border-accent bg-accent text-on-accent' : 'border-box bg-bg') +
       (it.level === 1 && !vert ? ' border-t-[3px] border-t-accent' : '') +
       (vert ? ' px-2.5 py-1 text-left' : ' px-3 py-2 text-center') +
       (wide ? ' min-w-[max(120px,60%)]' : '') +
       ' ' + dropCls(it.code, axis) + (drag() === it.code ? ' opacity-40' : '')"
-    [attr.draggable]="editing() !== it.code"
+    [style.background-color]="it.n.color" [style.border-color]="it.n.color"
+    [attr.draggable]="editing() !== it.code" (mousedown)="pick($event, it.code)"
     (dragstart)="dragStart($event, it.code)" (dragend)="dragEnd()" (dragover)="dragOver($event, it.code, axis)" (drop)="dropOn($event)">
     <div class="cursor-text rounded text-sm leading-snug font-semibold outline-none focus:ring-2 focus:ring-accent/40"
       contenteditable="true" spellcheck="false" title="Klicken zum Ändern" [textContent]="it.n.name"
       (focus)="editing.set(it.code)" (blur)="commitInline($any($event.target), it, 'name')" (keydown)="inlineKey($event, it.n.name)"></div>
     @if (it.n.person) {
-      <div class="cursor-text rounded text-xs outline-none focus:ring-2 focus:ring-accent/40" [class]="it.level === 0 ? 'text-on-accent/85' : 'text-fg/80'"
+      <div class="cursor-text rounded text-xs outline-none focus:ring-2 focus:ring-accent/40" [class]="it.n.color ? 'opacity-85' : it.level === 0 ? 'text-on-accent/85' : 'text-fg/80'"
         contenteditable="true" spellcheck="false" title="Klicken zum Ändern (leer = entfernen)" [textContent]="it.n.person"
         (focus)="editing.set(it.code)" (blur)="commitInline($any($event.target), it, 'person')" (keydown)="inlineKey($event, it.n.person)"></div>
     }
-    <div class="mt-0.5 text-[11px]" [class]="it.level === 0 ? 'text-on-accent/70' : 'text-muted'">PSP-Code {{ it.code }}@if (it.n.done != null) { · {{ it.n.done }} %}</div>
+    <div class="mt-0.5 text-[11px]" [class]="it.n.color ? 'opacity-70' : it.level === 0 ? 'text-on-accent/70' : 'text-muted'">PSP-Code {{ it.code }}@if (it.n.done != null) { · {{ it.n.done }} %}</div>
+    @if (store.sel().includes(it.code)) {
+      <!-- Auswahl zum Verknüpfen; no-export: taucht im PNG nicht auf -->
+      <span class="no-export pointer-events-none absolute -inset-1.5 rounded-xl ring-3 ring-accent"></span>
+    }
     <!-- no-export: taucht im PNG nicht auf -->
     <div class="no-export absolute -top-3 right-1 flex gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
       <button type="button" title="Unterpunkt anlegen" aria-label="Unterpunkt anlegen" (click)="dialog().openAdd(it.code)"

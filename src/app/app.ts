@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toPng } from 'html-to-image';
 import { download, PlanStore } from './store';
+import { flatten, parse, Rel } from './plan';
 import { Editor } from './editor/editor';
 import { Psp } from './psp/psp';
 import { Gantt } from './gantt/gantt';
@@ -20,6 +21,19 @@ export class App {
   private readonly ask = inject(Ask);
   readonly dragging = signal(false);
   private readonly out = viewChild.required<ElementRef<HTMLElement>>('out');
+
+  // Leiste zum Verknüpfen: Namen der zwei ausgewählten Punkte, Beziehung wählbar
+  readonly rel = signal<Rel>('EA');
+  readonly rels: { v: Rel; label: string }[] = [
+    { v: 'EA', label: 'startet nach dem Ende von' },
+    { v: 'AA', label: 'startet zusammen mit' },
+    { v: 'EE', label: 'endet zusammen mit' },
+    { v: 'AE', label: 'endet, wenn anfängt:' },
+  ];
+  readonly selNodes = computed(() => {
+    const rows = flatten(parse(this.store.text()));
+    return this.store.sel().map((c) => ({ code: c, name: rows.find((r) => r.code === c)?.name ?? '?' }));
+  });
 
   constructor() {
     this.store.openSharedLink();

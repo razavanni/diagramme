@@ -9,6 +9,7 @@ export interface PlanNode {
   dur?: number;
   min?: number; // "ab Tag 5" -> 4 (fester Start, 0-basiert)
   done?: number; // "50%" -> Fortschritt in Prozent (0–100)
+  color?: string; // "#e11d48" -> eigene Farbe für Kasten/Balken
   after: string[]; // "1.1" oder "1.1 EE"
   children: PlanNode[];
   parent: PlanNode | null;
@@ -25,6 +26,7 @@ export interface PlanNode {
 
 const DUR = /^(\d+)\s*(d|t|tage?)?$/i; // "5d", "5 Tage", "5"
 const AB = /^ab\s+(?:tag\s+)?(\d+)$/i; // "ab Tag 5", "ab 5"
+const COLOR = /^#[0-9a-f]{6}$/i; // "#e11d48"
 
 // Text -> Baum. Tiefe = Anzahl Tabs (4 Leerzeichen zählen auch als 1 Tab).
 export function parse(text: string): PlanNode[] {
@@ -53,6 +55,7 @@ export function parse(text: string): PlanNode[] {
           else node.after.push(tok);
         }
       } else if ((m = f.match(/^(\d{1,3})\s*%$/))) node.done = Math.min(100, +m[1]);
+      else if (COLOR.test(f)) node.color = f.toLowerCase();
       else if (f) node.person = f;
     }
     while (stack.at(-1)!.depth >= depth) stack.pop();
@@ -145,12 +148,19 @@ function markCritical(rows: PlanNode[]): void {
 // (Pakete ohne Angabe zählen als 0 %). undefined = nirgends etwas angegeben.
 export function progress(n: PlanNode): number | undefined {
   if (!n.children.length) return n.done;
-  const leaves = (x: PlanNode): PlanNode[] => (x.children.length ? x.children.flatMap(leaves) : [x]);
+  const leaves = (x: PlanNode): PlanNode[] =>
+    x.children.length ? x.children.flatMap(leaves) : [x];
   const ls = leaves(n).filter((l) => l.dur);
   if (!ls.some((l) => l.done != null)) return undefined;
   const total = ls.reduce((s, l) => s + l.dur!, 0);
   return Math.round(ls.reduce((s, l) => s + l.dur! * (l.done ?? 0), 0) / total);
 }
+
+// Schrift auf eigener Farbe: dunkel auf hellen, weiß auf dunklen Flächen (relative Helligkeit nach sRGB grob)
+export const ink = (hex: string): 'text-black' | 'text-white' => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? 'text-black' : 'text-white';
+};
 
 // Auslastung: je Verantwortlichem die Zahl gleichzeitig laufender Arbeitspakete pro Spalte (0..days-1).
 // Ohne eigenen Verantwortlichen zählt der des nächsten Oberpunkts. Erst schedule() aufrufen.
@@ -220,6 +230,7 @@ export interface PlanData {
   duration?: number;
   startDay?: number;
   progress?: number; // 0–100
+  color?: string; // "#rrggbb"
   after?: string[];
   children?: PlanData[];
 }
@@ -232,6 +243,7 @@ export const toData = (n: PlanNode): PlanData => ({
   ...(n.dur != null && { duration: n.dur }),
   ...(n.min != null && { startDay: n.min + 1 }),
   ...(n.done != null && { progress: n.done }),
+  ...(n.color && { color: n.color }),
   ...(n.after.length && { after: n.after }),
   ...(n.children.length && { children: n.children.map(toData) }),
 });
@@ -256,8 +268,13 @@ export function toText(items: unknown, depth = 0): string {
         throw new Error(`"${it.name}": duration muss eine ganze Zahl ≥ 0 sein`);
       if (it.startDay != null && !(Number.isInteger(it.startDay) && it.startDay >= 1))
         throw new Error(`"${it.name}": startDay muss eine ganze Zahl ≥ 1 sein`);
-      if (it.progress != null && !(Number.isInteger(it.progress) && it.progress >= 0 && it.progress <= 100))
+      if (
+        it.progress != null &&
+        !(Number.isInteger(it.progress) && it.progress >= 0 && it.progress <= 100)
+      )
         throw new Error(`"${it.name}": progress muss eine ganze Zahl von 0 bis 100 sein`);
+      if (it.color != null && !(typeof it.color === 'string' && COLOR.test(it.color)))
+        throw new Error(`"${it.name}": color muss eine Farbe wie "#e11d48" sein`);
       const clean = (s: unknown) =>
         String(s)
           .replace(/\s*[|\n\t]\s*/g, ' ')
@@ -267,6 +284,7 @@ export function toText(items: unknown, depth = 0): string {
       if (it.duration != null) fields.push(it.duration + 'd');
       if (it.startDay != null) fields.push(`ab Tag ${it.startDay}`);
       if (it.progress != null) fields.push(`${it.progress}%`);
+      if (it.color) fields.push(it.color.toLowerCase());
       if (Array.isArray(it.after) && it.after.length)
         fields.push('nach ' + it.after.map(clean).join(', '));
       const line = '\t'.repeat(depth) + (it.package ? '> ' : '') + fields.join(' | ');
@@ -276,12 +294,16 @@ export function toText(items: unknown, depth = 0): string {
 }
 
 // ---------- Änderungen direkt im Plan ----------
-export type NodeFields = Pick<PlanNode, 'name' | 'person' | 'dur' | 'pkg' | 'after' | 'min' | 'done'>;
+export type NodeFields = Pick<
+  PlanNode,
+  'name' | 'person' | 'dur' | 'pkg' | 'after' | 'min' | 'done' | 'color'
+>;
 export type PlanOp =
   | { kind: 'update'; code: string; fields: Partial<NodeFields> }
   | { kind: 'add'; parent: string | null; fields: NodeFields }
   | { kind: 'remove'; code: string }
-  | { kind: 'move'; code: string; target: string; where: 'before' | 'after' | 'into' };
+  | { kind: 'move'; code: string; target: string; where: 'before' | 'after' | 'into' }
+  | { kind: 'link'; code: string; from: string; rel: Rel }; // code kommt nach from
 
 // Ändert den Baum und schreibt den Text neu. Weil sich PSP-Codes dabei verschieben können, werden alle
 // "nach"-Verweise auf die neuen Codes umgeschrieben; Verweise auf gelöschte Punkte fallen weg.
@@ -291,6 +313,16 @@ export function editPlan(text: string, op: PlanOp): string {
   const old = new Map(flatten(roots).map((n) => [n.code!, n]));
   const n = op.kind === 'add' ? null : old.get(op.code);
   if (op.kind !== 'add' && !n) throw new Error(`Punkt ${op.code} gibt es nicht`);
+  if (op.kind === 'link') {
+    if (!old.has(op.from)) throw new Error(`Punkt ${op.from} gibt es nicht`);
+    if (op.code === op.from) throw new Error('Ein Punkt kann nicht von sich selbst abhängen');
+    // bestehenden Verweis auf denselben Vorgänger ersetzen (z. B. andere Beziehung)
+    const keep = n!.after.filter((t) => t.split(' ')[0] !== op.from);
+    n!.after = [...keep, op.rel === 'EA' ? op.from : `${op.from} ${op.rel}`];
+    const out = toText(roots.map(toData));
+    schedule(flatten(parse(out))); // wirft bei Zirkelbezug, z. B. Unterpunkt nach seinem Oberpunkt
+    return out;
+  }
   const siblings = (x: PlanNode) => (x.parent ? x.parent.children : roots);
   if (op.kind === 'update') {
     // neuer Verantwortlicher gilt auch für direkte Unterpunkte, die noch keinen haben
@@ -347,7 +379,12 @@ export const SAMPLE = `Projektleitung | Toni Teilzeit
 \t\t> Projektende | 0d | nach 1.3.1, 1.3.2`;
 
 // Vorlagen für neue Projekte; der oberste Punkt bekommt den Projektnamen
-export const TEMPLATES: { id: string; label: string; hint: string; text: (name: string) => string }[] = [
+export const TEMPLATES: {
+  id: string;
+  label: string;
+  hint: string;
+  text: (name: string) => string;
+}[] = [
   { id: 'empty', label: 'Leer', hint: 'Nur der Projektname', text: (name) => name },
   {
     id: 'sample',

@@ -14,6 +14,11 @@
       </div>
       <label class="flex flex-col gap-1"><span class="font-medium">Fortschritt in %</span>
         <input name="done" type="number" min="0" max="100" step="5" placeholder="leer = keine Angabe" [value]="d.f.done ?? ''" class="rounded-md border border-border bg-bg px-2.5 py-1.5 outline-none focus:border-accent"></label>
+      <div class="flex items-center gap-2">
+        <label class="flex items-center gap-2"><input #own type="checkbox" name="ownColor" class="size-4 accent-accent" [checked]="!!d.f.color"> Eigene Farbe</label>
+        <input type="color" name="color" aria-label="Farbe" [value]="d.f.color ?? '#5b6cf0'" (input)="own.checked = true" class="h-7 w-12 cursor-pointer rounded border border-border bg-bg">
+        <span class="text-xs text-muted">für Kasten und Balken</span>
+      </div>
       <label class="flex items-center gap-2"><input type="checkbox" name="pkg" class="size-4 accent-accent" [checked]="d.f.pkg"> Arbeitspaket (wird untereinander gezeichnet)</label>
       <div class="mt-2 flex items-center gap-2">
         @if (d.code) {

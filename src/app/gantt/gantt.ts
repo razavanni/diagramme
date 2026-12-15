@@ -119,6 +119,12 @@ export class Gantt {
         kind: !sc ? null : !n ? 'ms' : r.children.length ? 'sum' : 'bar',
         crit: show.crit && !!r.crit,
         early: !!r.early,
+        // Rand: vor Vorgänger gelegt (orange); mit eigener Farbe zeigt ein roter Rand den kritischen Pfad
+        stroke: r.early
+          ? ' stroke-warn stroke-2'
+          : r.color && show.crit && r.crit
+            ? ' stroke-crit stroke-2'
+            : '',
         pr,
         prW: pr == null ? 0 : ((x2 - x1 - 4) * pr) / 100, // erledigter Teil des Balkens
         sumPath: `M${x1} ${m - 5}H${x2}V${m + 6}l-5 -5H${x1 + 5}l-5 5Z`,
@@ -199,11 +205,19 @@ export class Gantt {
     this.hover.set(null);
   }
 
+  // Strg/Umschalt+Klick wählt den Punkt zum Verknüpfen aus (statt zu ziehen)
+  pick(e: MouseEvent, r: PlanNode) {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey)) return false;
+    e.preventDefault();
+    this.store.toggleSel(r.code!);
+    return true;
+  }
+
   // Balken ziehen: "move" setzt "ab Tag N" – überallhin, auch vor Vorgänger (entfernt es, wenn der
   // Balken genau auf seinem Platz laut Abhängigkeiten landet), "size"/"left" ändern die Dauer am rechten/linken Rand. Der Text wird bei
   // jedem Spaltenwechsel neu geschrieben, dadurch rücken abhängige Pakete und der kritische Pfad live mit.
   dragBar(e: PointerEvent, r: PlanNode, mode: 'move' | 'size' | 'left', DW: number) {
-    if (e.button !== 0 || !r.sched) return;
+    if (e.button !== 0 || !r.sched || this.pick(e, r)) return;
     e.preventDefault();
     const text = this.store.text,
       text0 = text(),

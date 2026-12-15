@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { editPlan, parse, PlanOp, SAMPLE, toData, toText } from './plan';
+import { editPlan, parse, PlanOp, Rel, SAMPLE, toData, toText } from './plan';
 import { decodeShare, encodeShare } from './share';
 import { Ask } from './ask/ask';
 
@@ -112,6 +112,25 @@ export class PlanStore {
   // Gantt: Datumszeile und linke Spalten beim Scrollen stehen lassen
   readonly pin = signal(load('psp-pin') === 'true');
   readonly width = signal(+(load('psp-editor-width') ?? 340) || 340);
+  // Auswahl zum Verknüpfen (PSP-Codes, höchstens zwei, ältere zuerst); Codes verschieben sich bei jeder
+  // Textänderung, deshalb wird die Auswahl dann geleert
+  readonly sel = signal<string[]>([]);
+  private readonly clearSel = effect(() => {
+    this.text();
+    untracked(() => this.sel.set([]));
+  });
+
+  toggleSel(code: string) {
+    this.sel.update((s) =>
+      s.includes(code) ? s.filter((c) => c !== code) : [...s, code].slice(-2),
+    );
+  }
+
+  // zweiter ausgewählter Punkt kommt nach dem ersten
+  link(rel: Rel) {
+    const [from, code] = this.sel();
+    if (from && code) this.edit({ kind: 'link', code, from, rel });
+  }
 
   // ---------- Projekte ----------
   // text/start/workdays sind die Arbeitskopie (psp-input usw., überlebt Neuladen auch ungespeichert);
